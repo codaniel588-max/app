@@ -56,7 +56,7 @@ main{padding:16px;flex:1;padding-bottom:28px}
 .level.active{border-color:#9cae9d;background:#f2f6f0}.level.complete{background:var(--green2);border-color:#d0dfd1}
 .step{display:flex;gap:11px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6}
 .step:first-child{border-top:0}.step-no{color:var(--rust);font-weight:700;width:30px;flex:0 0 auto}
-.nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--paper);border-top:1px solid var(--line);padding:10px 3px calc(10px + env(safe-area-inset-bottom));position:sticky;bottom:0}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);background:var(--paper);border-top:1px solid var(--line);padding:10px 3px calc(10px + env(safe-area-inset-bottom));position:sticky;bottom:0}
 .nav button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:5px 0}
 .nav button.active{color:var(--green);font-weight:700}
 .notice{padding:10px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6}
@@ -74,6 +74,7 @@ main{padding:16px;flex:1;padding-bottom:28px}
 <nav class="nav">
  <button id="nav-home" onclick="home()">⌂<br>בית</button>
  <button id="nav-lessons" onclick="lessons()">▤<br>תוכנית</button>
+ <button id="nav-conversation" onclick="conversationHome()">◉<br>שיחה</button>
  <button id="nav-review" onclick="review()">↻<br>חזרה</button>
  <button id="nav-method" onclick="methodology()">◎<br>שיטה</button>
  <button id="nav-progress" onclick="progress()">◷<br>התקדמות</button>
@@ -172,6 +173,177 @@ function progress(){
  const n=done[lang]||0;
  main.innerHTML='<section class="card"><div class="eyebrow">המסלול הנוכחי</div><h2>'+currentCourse().name+'</h2><div class="stats"><span>שיעורים שהושלמו</span><b>'+n+' / 16</b></div>'+bar(n,16)+'<div class="stats"><span>השלמת המסלול</span><b>'+Math.round(n/16*100)+'%</b></div><div class="level-grid">'+MODULES.map((m,i)=>'<div class="level '+(n>=(i+1)*4?'complete':stage(n)===i?'active':'')+'"><strong>'+m.name+'</strong><span>'+(n>=(i+1)*4?'הושלם':Math.max(0,Math.min(4,n-i*4))+' מתוך 4 שיעורים')+'</span></div>').join("")+'</div><button class="btn" onclick="lessons()">למפת הלימוד</button><button class="btn light" onclick="choose()">בחירת שפה אחרת</button></section><p class="notice">הנתונים כאן נשמרים בתצוגת הדפדפן בלבד ואינם מסתנכרנים כרגע עם אפליקציית Android.</p>';
 }
+
+const LEVELS=[
+ {code:"Pre-A1",name:"קדם־מתחילים",goal:"לזהות צלילים, להבין ברכות ומילים מוכרות ולהשתמש בביטויים קצרים."},
+ {code:"A1",name:"מתחילים",goal:"להציג את עצמך, לשאול ולענות על שאלות פשוטות ולנהל חילופי דברים קצרים."},
+ {code:"A2",name:"בסיסי",goal:"לתקשר במשימות שגרתיות, לתאר חוויות, צרכים, מקום, זמן ושגרה."},
+ {code:"B1",name:"בינוני",goal:"להסתדר במצבים מוכרים, לספר, להסביר דעה ולנהל שיחה לא מתוכננת."},
+ {code:"B2",name:"בינוני גבוה",goal:"לנהל דיון, לבסס טיעון ולהבין רעיונות מרכזיים בטקסטים מורכבים."},
+ {code:"C1",name:"מתקדם",goal:"להשתמש בשפה בגמישות ללימודים ולעבודה, ולהבין משמעויות מרומזות."},
+ {code:"C2",name:"שליטה גבוהה מאוד",goal:"להבין כמעט כל תוכן, לדייק בניואנסים ולהתבטא באופן טבעי וגמיש."}
+];
+const SYLLABUS={
+ en:[["צלילי האלפבית","ברכות והצגה עצמית","מילים יומיומיות","משפטים ראשונים"],["פרטים אישיים","שאלות ותשובות","זמן ושגרה","בקשות מנומסות"],["עבר ועתיד","כיוונים ותחבורה","קניות ושירותים","תיאור חוויות"],["סיפור רציף","נסיעות ופתרון בעיות","עבודה ולימודים","הבעת דעה"],["דיון וטיעון","חדשות ומידע","משלב רשמי ולא רשמי","שיחה ספונטנית"],["אנגלית מקצועית ואקדמית","הצגת רעיונות מורכבים","ניבים ומשמעות מרומזת","כתיבה מתקדמת"],["ניואנסים והומור","סגנונות ודיאלקטים","דיון מורכב","סיכום ותיווך מידע"]],
+ ar:[["צלילי האותיות וצורותיהן","ברכות והיכרות","ניקוד ומילים ראשונות","משפטים בסיסיים"],["כינויי גוף ושייכות","שאלות ותשובות","זמן ושגרה","בקשות ונימוס"],["שורשים ותבניות","עבר ועתיד","תיאור מקום ותנועה","טקסטים קצרים"],["סיפור ותיאור","לימודים ועבודה","הסבר עמדה","הבנת מסרים ארוכים"],["דיון בטקסטים","משלב תקני ומדיה","הבעת טיעון","כתיבה מובנית"],["טקסטים עיוניים","נאום והצגה","דקדוק וסגנון מתקדם","משמעות מרומזת"],["רטוריקה וניואנסים","ספרות וטקסט מורכב","תיווך ופרשנות","שימוש גמיש ומדויק"]],
+ ma:[["צלילים וברכות","היכרות ושם","תשובות קצרות","ביטויים חברתיים"],["משפחה ואנשים","שאלות יומיומיות","קפה וקניות","זמן ושגרה"],["שוק ושירותים","תחבורה וכיוונים","עבר ותוכניות","סיפור חוויה"],["שיחות ארוכות","עבודה ונסיעות","הסבר דעה","פתרון אי־הבנות"],["שיחה טבעית ומהירה","הבדלי אזורים","משלב חברתי","הומור והבעה"],["שפה מקצועית מקומית","הבנת דוברים שונים","ניבים ורמזים","תיווך בין דריג'ה לספרותית"],["שליטה בניואנסים","סגנון והקשר","שיחה מורכבת","הבנת תרבות ושונות לשונית"]]
+};
+let quizRound=0,quizCorrect=0,activeScenario=0,conversationTurn=0,showHint=false,activeDialogue=null;
+const DIALOGUES={
+ en:[
+  {name:"היכרות ראשונה",desc:"ברכה, שם וארץ מוצא",turns:[
+   {npc:"Hello! What's your name?",npcHe:"בן השיח מברך ושואל לשמך",task:"הציגו את שמכם בנימוס",target:"My name is Daniel",hint:"מַיי נֵיים אִיז דָנִיֶאל",key:"my name",choices:["אני מציג את שמי","אני מבקש מים","אני נפרד"]},
+   {npc:"Where are you from?",npcHe:"בן השיח שואל מאיזו מדינה הגעתם",task:"ענו שאתם מישראל",target:"I am from Israel",hint:"אַיי אֶם פְרוֹם יִזְרִיאֵל",key:"israel",choices:["אני מישראל","אני רוצה קפה","אני גר ליד התחנה"]},
+   {npc:"Nice to meet you!",npcHe:"בן השיח אומר שנעים לו להכיר אתכם",task:"השיבו שגם לכם נעים להכיר",target:"Nice to meet you too",hint:"נַייס טוּ מִיט יוּ טוּ",key:"meet you",choices:["גם לי נעים להכיר","איפה השירותים?","תודה על המים"]}
+  ]},
+  {name:"בבית קפה",desc:"מזמינים משקה ומסיימים בנימוס",turns:[
+   {npc:"Good morning. What would you like?",npcHe:"המוכר שואל מה תרצו להזמין",task:"בקשו קפה בבקשה",target:"I would like a coffee, please",hint:"אַיי ווּד לַייק אֶ קוֹפִי פְּלִיז",key:"coffee",choices:["אני רוצה קפה בבקשה","אני מחפש את התחנה","אני מישראל"]},
+   {npc:"Would you like milk?",npcHe:"המוכר שואל אם תרצו חלב",task:"ענו בשלילה מנומסת",target:"No, thank you",hint:"נוֹאוּ, תֶ'נְק יוּ",key:"thank",choices:["לא תודה","כן, אני רוצה חלב","מה השעה?"]},
+   {npc:"Anything else?",npcHe:"המוכר שואל אם תרצו עוד משהו",task:"אמרו שזה הכול והודו",target:"That's all, thank you",hint:"דֶ'אטְס אוֹל, תֶ'נְק יוּ",key:"thank",choices:["זה הכול, תודה","אני רוצה מים","איפה אתה גר?"]}
+  ]},
+  {name:"שואלים על הדרך",desc:"מבקשים הכוונה ומבינים תשובה",turns:[
+   {npc:"Can I help you?",npcHe:"עובר אורח מציע לעזור",task:"שאלו איפה תחנת הרכבת",target:"Where is the train station?",hint:"וֶור אִיז דֶה טְרֵיין סְטֵיישֶן",key:"where is",choices:["איפה תחנת הרכבת?","כמה זה עולה?","אני רוצה תה"]},
+   {npc:"Go straight and turn left.",npcHe:"בן השיח מסביר ללכת ישר ולפנות שמאלה",task:"הודו לו על ההסבר",target:"Thank you very much",hint:"תֶ'נְק יוּ וֶרִי מֶאץ'",key:"thank",choices:["תודה רבה","לא הבנתי את השם","אני מחפש קפה"]},
+   {npc:"You're welcome. Have a nice day!",npcHe:"בן השיח מאחל לכם יום נעים",task:"השיבו באיחול דומה",target:"You too. Have a nice day",hint:"יוּ טוּ, הֶב אֶ נַייס דֵיי",key:"you too",choices:["גם לך, יום נעים","אני מישראל","איפה התחנה?"]}
+  ]}
+ ],
+ ar:[
+  {name:"היכרות ראשונה",desc:"מפגש קצר בערבית תקנית",turns:[
+   {npc:"مَرْحَبًا، مَا اسْمُكَ؟",npcHe:"בן השיח מברך ושואל לשמך",task:"אמרו: שמי דניאל",target:"اِسْمِي دَاوُد",hint:"אִסְמִי דַאוּד",key:"اسمي",choices:["אני מציג את שמי","אני מבקש מים","אני נפרד"]},
+   {npc:"مِنْ أَيْنَ أَنْتَ؟",npcHe:"בן השיח שואל מאיפה הגעתם",task:"ענו שאתם מישראל",target:"أَنَا مِنْ إِسْرَائِيل",hint:"אַנַא מִן אִסְרַאאִיל",key:"اسرائيل",choices:["אני מישראל","אני רוצה קפה","אני גר ליד התחנה"]},
+   {npc:"أَهْلًا وَسَهْلًا",npcHe:"בן השיח מקבל את פניכם בחום",task:"השיבו בתודה",target:"شُكْرًا جَزِيلًا",hint:"שוּכְּרַן גַ'זִילַן",key:"شكرا",choices:["תודה רבה","איפה השירותים?","אני רוצה מים"]}
+  ]},
+  {name:"הזמנה בבית קפה",desc:"בקשה מנומסת בערבית ספרותית",turns:[
+   {npc:"مَاذَا تُرِيدُ؟",npcHe:"המוכר שואל מה תרצו",task:"בקשו קפה בבקשה",target:"أُرِيدُ قَهْوَةً مِنْ فَضْلِكَ",hint:"אוּרִידוּ קַהְוַה מִן פַדְלַכּ",key:"قهوة",choices:["אני רוצה קפה בבקשה","אני מחפש את התחנה","אני מישראל"]},
+   {npc:"هَلْ تُرِيدُ مَاءً أَيْضًا؟",npcHe:"המוכר שואל אם תרצו גם מים",task:"ענו: לא, תודה",target:"لَا، شُكْرًا",hint:"לַא, שוּכְּרַן",key:"شكرا",choices:["לא תודה","כן, אני רוצה מים","מה השעה?"]},
+   {npc:"تَفَضَّلْ",npcHe:"המוכר מגיש את ההזמנה",task:"הודו לו",target:"شُكْرًا جَزِيلًا",hint:"שוּכְּרַן גַ'זִילַן",key:"شكرا",choices:["תודה רבה","אני רוצה מים","איפה אתה גר?"]}
+  ]},
+  {name:"מבקשים הכוונה",desc:"שואלים על מקום ומבינים הוראות",turns:[
+   {npc:"أَيْنَ مَحَطَّةُ الْقِطَارِ؟",npcHe:"בן השיח שואל איפה נמצאת תחנת הרכבת",task:"שאלו: איפה תחנת הרכבת?",target:"أَيْنَ مَحَطَّةُ الْقِطَارِ؟",hint:"אַיְנַ מַחַטַּתֻ אֶלְקִטַאר",key:"اين",choices:["איפה תחנת הרכבת?","כמה זה עולה?","אני רוצה תה"]},
+   {npc:"اِذْهَبْ مُبَاشَرَةً ثُمَّ اِلْتَفِتْ يَمِينًا",npcHe:"בן השיח מסביר ללכת ישר ואז לפנות ימינה",task:"הודו לו על ההסבר",target:"شُكْرًا جَزِيلًا",hint:"שוּכְּרַן גַ'זִילַן",key:"شكرا",choices:["תודה רבה","לא הבנתי את השם","אני מחפש קפה"]},
+   {npc:"عَفْوًا، مَعَ السَّلَامَة",npcHe:"בן השיח נפרד בנימוס",task:"השיבו בפרידה מנומסת",target:"مَعَ السَّلَامَة",hint:"מַעַ אֶסַּלַאמַה",key:"سلامة",choices:["להתראות בשלום","אני מישראל","איפה התחנה?"]}
+  ]}
+ ],
+ ma:[
+  {name:"היכרות ראשונה",desc:"מפגש קצר בדריג'ה",turns:[
+   {npc:"سلام، شنو سميتك؟",npcHe:"בן השיח מברך ושואל איך קוראים לכם",task:"ענו: קוראים לי דניאל",target:"سميتي دانيال",hint:"סְמִיתִי דָנִיָאל",key:"سميتي",choices:["אני מציג את שמי","אני מבקש מים","אני נפרד"]},
+   {npc:"منين نتا؟",npcHe:"בן השיח שואל מאיפה הגעתם",task:"ענו שאתם מישראל",target:"أنا من إسرائيل",hint:"אַנַא מִן אִסְרַאאִיל",key:"اسرائيل",choices:["אני מישראל","אני רוצה קפה","אני גר ליד התחנה"]},
+   {npc:"مرحبا بيك",npcHe:"בן השיח מקבל את פניכם",task:"השיבו בתודה",target:"شكرا بزاف",hint:"שׁוּכְּרַן בְּזַּאף",key:"شكرا",choices:["תודה רבה","איפה השירותים?","אני רוצה מים"]}
+  ]},
+  {name:"תה מרוקאי",desc:"מזמינים תה ומשוחחים בנימוס",turns:[
+   {npc:"شنو بغيتي تشرب؟",npcHe:"המוכר שואל מה תרצו לשתות",task:"בקשו תה בבקשה",target:"بغيت أتاي عافاك",hint:"בְּעְ'ית אַתַאי עַאפַאכּ",key:"أتاي",choices:["אני רוצה תה בבקשה","אני מחפש את התחנה","אני מישראל"]},
+   {npc:"بالسكر ولا بلا سكر؟",npcHe:"המוכר שואל אם תרצו סוכר או בלי סוכר",task:"בקשו בלי סוכר",target:"بلا سكر عافاك",hint:"בְּלַא סֻכַּר עַאפַאכּ",key:"بلا سكر",choices:["בלי סוכר בבקשה","עם הרבה סוכר","מה השעה?"]},
+   {npc:"واخا، بالصحة",npcHe:"המוכר מסכים ומאחל לכם ליהנות",task:"הודו לו",target:"الله يعطيك الصحة",hint:"אַלְלַה יְעַטִיכּ אֶסִּחַּה",key:"الصحة",choices:["תודה, שיהיה לבריאות","אני רוצה מים","איפה אתה גר?"]}
+  ]},
+  {name:"בשוק",desc:"שואלים מחיר ומגיבים למוכר",turns:[
+   {npc:"مرحبا، شنو بغيتي؟",npcHe:"המוכר שואל מה תרצו",task:"שאלו כמה זה עולה",target:"بشحال هادا؟",hint:"בְּשְחַאל הַאדַא",key:"بشحال",choices:["כמה זה עולה?","איפה תחנת הרכבת?","אני רוצה תה"]},
+   {npc:"غالي شوية، نعطيك تخفيض",npcHe:"המוכר מציע הנחה",task:"בקשו מחיר טוב יותר בנימוס",target:"عطيني ثمن مزيان عافاك",hint:"עַטִינִי תַ'מֶן מְזְיַאן עַאפַאכּ",key:"ثمن",choices:["תן לי מחיר טוב בבקשה","תודה רבה","איפה אתה גר?"]},
+   {npc:"واخا، مرحبا",npcHe:"המוכר מסכים",task:"הודו לו",target:"شكرا بزاف",hint:"שׁוּכְּרַן בְּזַּאף",key:"شكرا",choices:["תודה רבה","אני רוצה מים","להתראות מחר"]}
+  ]}
+ ]
+};
+let convDone={en:0,ar:0,ma:0};
+try{convDone=Object.assign(convDone,JSON.parse(localStorage.getItem("academy_conversations")||"{}"));}catch(e){}
+function saveAll(){save();localStorage.setItem("academy_conversations",JSON.stringify(convDone));}
+function setNav(name){["home","lessons","conversation","review","method","progress"].forEach(x=>{const e=document.getElementById("nav-"+x);if(e)e.classList.toggle("active",name===x);});}
+function setScreen(name,title,sub){screen=name;setHead(title,sub);setNav(["home","lessons","conversation","review","method","progress"].includes(name)?name:"");}
+function levelMap(){
+ const n=done[lang]||0;
+ return "<section class='card'><div class='eyebrow'>מסלול ארוך טווח</div><h2>שבע תחנות התקדמות</h2><p class='muted'>רמות B2–C2 מוצגות כמפת יעד, אך חומריהן המלאים עדיין בפיתוח ואינם מוצגים כאילו נכתבו ונבדקו. ההתקדמות נמדדת ביכולת ולא רק במספר שיעורים.</p><div class='level-grid'>"+LEVELS.map((l,i)=>{
+  const first=i*4,available=i<4,finished=n>=first+4,active=n>=first&&n<first+4;
+  return "<div class='level "+(finished?"complete":active?"active":available?"":"locked")+"'><strong>"+l.code+" · "+l.name+"</strong><span>"+l.goal+"</span><span>"+(finished?"השלב הושלם":active?"השלב הנוכחי":available?"ממתין לפתיחה":"תוכנית מתקדמת · בפיתוח")+"</span></div>";
+ }).join("")+"</div></section>";
+}
+function home(){
+ setScreen("home","לומדים שפה מן היסוד ועד רמה גבוהה","המורה נועם מוביל אתכם לפי יעדים, תרגול והוכחת יכולת.");
+ const n=done[lang]||0,c=META[lang];
+ main.innerHTML="<section class='card'><div class='row'><div class='mark'>"+c.mark+"</div><div style='flex:1'><div class='eyebrow'>המסלול הפעיל</div><h2>"+c.name+"</h2><div class='small'>"+c.desc+"</div></div><span class='pill'>"+(n===0?"נקודת התחלה":n===16?"יחידות הבסיס הושלמו":LEVELS[Math.min(3,Math.floor(n/4))].code)+"</span></div>"+bar(n,16)+"<div class='stats'><span>"+n+" מתוך 16 שיעורי בסיס הושלמו</span><b>"+Math.round(n/16*100)+"%</b></div><button class='btn' onclick='"+(n>=16?"lessons()":"lessonAt("+n+")")+"'>"+(n>=16?"למפת הלימוד":"המשך לשיעור "+(n+1))+"</button><button class='btn light' onclick='choose()'>מעבר למסלול אחר</button></section>"+levelMap()+"<section class='card'><div class='eyebrow'>תרגול פעיל</div><h2>הגיע הזמן לדבר</h2><p class='muted'>חדר השיחה משמיע בן שיח, מקשיב לתשובה ומחזיר משוב בעברית.</p><button class='btn secondary' onclick='conversationHome()'>פתיחת חדר השיחה</button></section>";
+}
+function lessons(){
+ setScreen("lessons","מפת הלימוד","יעדי יכולת, נושאים ויחידות לפי רמה.");
+ const n=done[lang]||0;
+ main.innerHTML="<section class='card'><div class='eyebrow'>"+META[lang].name+"</div><h2>תוכנית הלימודים</h2><p class='muted'>כעת זמינים 16 שיעורי בסיס מפורטים יותר. בהמשך נרחיב כל רמה ליחידות, משימות הערכה ותרגול מקיף.</p>"+bar(n,16)+"<div class='stats'><span>הושלמו</span><b>"+n+"/16</b></div>"+[0,1,2,3].map(m=>{
+  const first=m*4,finished=Math.max(0,Math.min(4,n-first));
+  return "<div class='module'><div class='module-head'><div><div class='module-title'>"+LEVELS[m].code+" · "+LEVELS[m].name+"</div><div class='module-sub'>"+LEVELS[m].goal+"</div></div><span class='pill'>"+finished+"/4</span></div><div class='small'>נושאי היחידות: "+SYLLABUS[lang][m].join(" · ")+"</div>"+course().slice(first,first+4).map((q,j)=>{
+   const i=first+j,unlocked=i<=n,complete=i<n;
+   return "<div class='lesson'><span class='lesson-num "+(complete?"done":i===n?"next":"")+"'>"+(complete?"✓":i+1)+"</span><div class='lesson-info'><b>"+esc(q[0])+"</b><div>"+(complete?"הושלם · פתוח לחזרה":unlocked?"השיעור הבא שלך":"ייפתח לאחר הצלחה בשיעור הקודם")+"</div></div><button class='open' "+(unlocked?"onclick='lessonAt("+i+")'":"disabled")+">"+(unlocked?"פתיחה":"נעול")+"</button></div>";
+  }).join("")+"</div>";
+ }).join("")+"</section>"+levelMap();
+}
+function lessonAt(n){
+ if(n>(done[lang]||0)){home();return;}
+ idx=n;quizRound=0;quizCorrect=0;showHint=false;
+ const q=course()[idx];
+ setScreen("lesson","שיעור "+(idx+1)+" · "+q[0],"שיעור מורחב: מטרה, הבנה, הבחנה, שימוש ושליפה.");
+ main.innerHTML="<section class='card'><div class='eyebrow'>מטרת ביצוע · מה תדעו לעשות?</div><h2>להשתמש בביטוי בהקשר מתאים</h2><p class='muted'>"+esc(q[3])+"</p><div class='step'><b class='step-no'>01</b><div><b>הקשבה וזיהוי</b><div class='muted'>שמעו את הביטוי פעמיים ונסו לזהות את הצליל והמשמעות לפני קריאת ההסבר.</div></div></div><div class='target'>"+esc(q[2])+"</div><div class='meaning'>"+esc(q[3])+"</div><div class='audio'><button class='btn secondary' onclick='say(idx,false)'>▶ השמעת הביטוי</button><button class='btn' onclick='say(idx,true)'>▶ השמעת דוגמה</button></div><div class='teacher'><b>02 · ההסבר של נועם</b><p>"+esc(q[4])+"</p></div><div class='step'><b class='step-no'>03</b><div><b>שימו לב לשימוש</b><div class='muted'>"+esc(q[7])+"</div></div></div><div class='target' style='font-size:22px'>"+esc(q[6])+"</div><div class='step'><b class='step-no'>04</b><div><b>יישום בהקשר חדש</b><div class='muted'>אמרו את הביטוי בקול וחשבו על מצב אמיתי שבו תשתמשו בו.</div></div></div><button class='btn' onclick='exercise()'>עברתי על החומר · לתרגול מדורג</button></section><p class='notice'>הגייה ברורה ויכולת להיות מובן חשובות יותר מחיקוי מבטא מסוים. התעתיק העברי הוא עזר זמני.</p>";
+}
+function quizItems(){
+ const q=course()[idx],all=course(),opts=DATA.choices[lang][idx];
+ return [
+  {question:q[8],options:opts,correct:Number(q[12])-1,why:"חזרו למשמעות הביטוי ולדוגמה שהופיעה בשיעור."},
+  {question:"איזה תעתיק עברי מתאים למשמעות: "+q[3]+"?",options:[q[2],all[(idx+1)%16][2],all[(idx+2)%16][2]],correct:0,why:"חברו בין הצליל ששמעתם לבין המשמעות."},
+  {question:"מה משמעות הדוגמה שנשמעה?",options:[q[7],all[(idx+3)%16][3],all[(idx+5)%16][3]],correct:0,why:"הקשיבו שוב לדוגמה וחשבו על כל המשפט."}
+ ];
+}
+function exercise(){
+ setScreen("exercise","תרגול · שלוש בדיקות קצרות","לא עוברים הלאה רק בגלל תשובה אחת נכונה.");
+ const item=quizItems()[quizRound];
+ main.innerHTML="<section class='card'><div class='eyebrow'>בדיקה "+(quizRound+1)+" מתוך 3 · "+quizCorrect+" הצלחות</div>"+bar(quizRound,3)+"<h2 class='question'>"+esc(item.question)+"</h2>"+item.options.map((o,i)=>"<button class='option' onclick='answer("+i+")'>"+esc(o)+"</button>").join("")+"<button class='btn light' onclick='lessonAt("+idx+")'>חזרה להסבר</button></section>";
+}
+function answer(n){
+ const item=quizItems()[quizRound];
+ if(n!==item.correct){setScreen("exercise","כמעט — מחזקים את הידע","ננסה שוב על בסיס ההסבר.");main.innerHTML="<section class='card'><h2>הטעות עוזרת לזהות מה לחזק</h2><p class='muted'>"+esc(item.why)+"</p><button class='btn' onclick='exercise()'>ניסיון נוסף</button><button class='btn light' onclick='lessonAt("+idx+")'>חזרה לשיעור</button></section>";return;}
+ quizCorrect++;quizRound++;
+ if(quizRound<3){exercise();return;}
+ done[lang]=Math.max(done[lang]||0,idx+1);save();
+ const next=idx+1;setScreen("done","היחידה הושלמה","השלמתם בדיקות הבנה, משמעות ודוגמה.");
+ main.innerHTML="<section class='card'><div class='eyebrow'>ההתקדמות נשמרה</div><h2>"+(next%4===0?"השלמתם תחנת לימוד!":"עוד צעד בדרך")+"</h2><p class='muted'>הושלמו "+done[lang]+" מתוך 16 שיעורי הבסיס.</p>"+bar(done[lang],16)+"<button class='btn' onclick='"+(next<16?"lessonAt("+next+")":"lessons()")+"'>"+(next<16?"לשיעור הבא":"למפת הלימוד")+"</button><button class='btn light' onclick='conversationHome()'>תרגול שיחה על מה שלמדתי</button></section>";
+}
+function conversationHome(){
+ setScreen("conversation","חדר השיחה עם נועם","שומעים בן שיח, מבינים את הכוונה ומשיבים בקול.");
+ main.innerHTML="<section class='card'><div class='eyebrow'>תרגול שיחה מודרך · "+META[lang].name+"</div><h2>בחרו מצב אמיתי</h2><p class='muted'>המערכת משמיעה את בן השיח בשפה הנלמדת. אמרו תשובה בקול וקבלו משוב בעברית. כשזיהוי הדיבור אינו זמין, אפשר לבחור את התגובה המתאימה.</p>"+DIALOGUES[lang].map((s,i)=>"<button class='option' onclick='startConversation("+i+")'><b>"+esc(s.name)+"</b><br><span class='small'>"+esc(s.desc)+"</span></button>").join("")+"<p class='notice'>זהו תרגול תפקידים מובנה עם זיהוי דיבור של הדפדפן, לא שיחת AI פתוחה. הזמינות תלויה בדפדפן ובשירות ההקראה.</p></section>";
+}
+function startConversation(i){activeScenario=i;activeDialogue=DIALOGUES[lang][i];conversationTurn=0;showHint=false;renderConversationTurn();}
+function renderConversationTurn(statusText,statusClass){
+ const turn=activeDialogue.turns[conversationTurn];setScreen("conversation",activeDialogue.name,"חילוף "+(conversationTurn+1)+" מתוך "+activeDialogue.turns.length);
+ main.innerHTML="<section class='card'><div class='eyebrow'>הקשבה והבנה · שלב "+(conversationTurn+1)+"</div>"+bar(conversationTurn,activeDialogue.turns.length)+"<div class='npc'><b>בן השיח אומר</b><p>"+esc(turn.npcHe)+"</p><button class='btn light' onclick='hearPartner()'>▶ השמעת בן השיח</button></div><div class='eyebrow'>התור שלכם</div><h2>"+esc(turn.task)+"</h2><button class='btn' onclick='speakReply()'>🎙 אמירת התשובה בקול</button><button class='btn light' onclick='showConversationHint()'>רמז לתשובה</button>"+(showHint?"<div class='practice-status'>רמז הגייה: <b>"+esc(turn.hint)+"</b></div>":"")+(statusText?"<div class='practice-status "+(statusClass||"")+"'>"+esc(statusText)+"</div>":"")+"<div class='module'><div class='small'>תרגול ללא מיקרופון</div>"+turn.choices.map((c,i)=>"<button class='option' onclick='chooseDialogueAnswer("+i+")'>"+esc(c)+"</button>").join("")+"</div><button class='btn light' onclick='conversationHome()'>יציאה מחדר השיחה</button></section>";
+}
+function hearPartner(){speakTarget(activeDialogue.turns[conversationTurn].npc);}
+function speakTarget(text){
+ if(!("speechSynthesis" in window)){alert("ההקראה אינה זמינה בדפדפן זה.");return;}
+ window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=META[lang].speech;window.speechSynthesis.speak(u);
+}
+function showConversationHint(){showHint=true;renderConversationTurn();}
+function cleanSpeech(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/[؟?!,،.]/g," ").replace(/\s+/g," ").trim();}
+function speakReply(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){renderConversationTurn("זיהוי דיבור אינו נתמך בדפדפן הזה. השתמשו באפשרויות התרגול בעברית.","warning");return;}
+ const recognition=new SR();recognition.lang=META[lang].speech;recognition.interimResults=false;recognition.maxAlternatives=3;
+ recognition.onresult=e=>{const transcript=cleanSpeech(e.results[0][0].transcript),key=cleanSpeech(activeDialogue.turns[conversationTurn].key);if(transcript.includes(key)){dialogueSuccess();}else{renderConversationTurn("לא זוהו מילות המפתח הצפויות. הקשיבו שוב, השתמשו ברמז ונסו מחדש.","warning");}};
+ recognition.onerror=()=>renderConversationTurn("לא התקבלה הקלטה ברורה. בדקו הרשאת מיקרופון ונסו שוב, או בחרו תגובה בעברית.","warning");
+ try{recognition.start();}catch(e){renderConversationTurn("לא ניתן להפעיל מיקרופון כרגע. אפשר לבחור תגובה או לנסות שוב.","warning");}
+}
+function chooseDialogueAnswer(i){if(i===0)dialogueSuccess();else renderConversationTurn("התגובה אינה מתאימה להקשר. חשבו מה בן השיח שאל ונסו שוב.","warning");}
+function dialogueSuccess(){
+ if(conversationTurn===activeDialogue.turns.length-1){convDone[lang]=(convDone[lang]||0)+1;saveAll();setScreen("conversation","השיחה הושלמה","ניהלתם חילופי דברים מלאים.");main.innerHTML="<section class='card'><h2>כל הכבוד — השיחה הושלמה</h2><p class='muted'>תרגלתם הקשבה, הבנת כוונה, תגובה ונימוס. חזרו על אותו מצב כדי לשפר שטף, או בחרו תרחיש חדש.</p><button class='btn' onclick='startConversation("+activeScenario+")'>תרגול חוזר</button><button class='btn light' onclick='conversationHome()'>בחירת תרחיש אחר</button></section>";}
+ else{conversationTurn++;showHint=false;renderConversationTurn("התשובה התאימה להקשר. מתקדמים לחילוף הבא.","success");}
+}
+function review(){
+ setScreen("review","חזרה וחיזוק","חוזרים על שיעורים שהושלמו ועל שיחות שכבר תרגלתם.");
+ const n=done[lang]||0;
+ main.innerHTML="<section class='card'><h2>"+n+" שיעורי בסיס פתוחים לחזרה</h2>"+(n?course().slice(0,n).map((q,i)=>"<div class='lesson'><span class='lesson-num done'>✓</span><div class='lesson-info'><b>"+esc(q[0])+"</b><div>"+esc(q[3])+"</div></div><button class='open' onclick='lessonAt("+i+")'>חזרה</button></div>").join(""):"<p class='muted'>התחילו בשיעור הראשון. לאחר ההשלמה תוכלו לתרגל אותו שוב כאן.</p>")+"</section><section class='card'><h2>תרגולי שיחה שהושלמו</h2><p class='muted'>"+(convDone[lang]||0)+" תרגולים במסלול זה.</p><button class='btn' onclick='conversationHome()'>לחדר השיחה</button></section>";
+}
+function methodology(){
+ setScreen("method","שיטת הלימוד של נועם","התקדמות דרך הבנה, הפקה, אינטראקציה ותיווך.");
+ const detail=lang==="en"?"אנגלית: צליל ואות, צירופים שכיחים, הטעמה וקצב. בהמשך משלב מקצועי, ניבים, טיעון וניואנסים.":lang==="ar"?"ערבית ספרותית: צלילים, צורות אות, ניקוד, קריאה וכתיבה; לאחר מכן שורשים, תבניות, תחביר, טקסטים ודיון.":"דריג'ה: הבנת דיבור, ביטויים טבעיים, נימוס, שיחות יום־יום והבדלי אזורים. הכתב הערבי נלמד בנפרד ואינו תנאי לדיבור.";
+ main.innerHTML="<section class='card'><div class='eyebrow'>ארבעה תחומי יכולת</div><h2>ידע נמדד במה שאפשר לעשות</h2><div class='step'><b class='step-no'>01</b><div><b>הבנה</b><div class='muted'>הבנת הנשמע והנקרא, מרמזים פשוטים ועד תוכן מהיר ומורכב.</div></div></div><div class='step'><b class='step-no'>02</b><div><b>הפקה</b><div class='muted'>דיבור וכתיבה, מתשובות קצרות ועד הסבר וטיעון.</div></div></div><div class='step'><b class='step-no'>03</b><div><b>אינטראקציה</b><div class='muted'>שיחה, שאלות המשך, תור דיבור ותיקון אי־הבנות.</div></div></div><div class='step'><b class='step-no'>04</b><div><b>תיווך</b><div class='muted'>סיכום מידע, הסבר רעיון והעברת מסר לאחרים.</div></div></div></section><section class='card'><div class='eyebrow'>Pre-A1 עד C2</div><h2>מפת רמות ויעדי יכולת</h2>"+LEVELS.map(l=>"<div class='level-row'><b>"+l.code+" · "+l.name+"</b><p class='small'>"+l.goal+"</p></div>").join("")+"</section><section class='card'><div class='eyebrow'>התאמה למסלול</div><h2>"+META[lang].name+"</h2><p class='muted'>"+detail+"</p><p class='small'>הרמות הן מסגרת תכנון בהשראת CEFR ולא תעודה רשמית. לתקפות מלאה נדרשים תוכן, מבחנים ובדיקת מומחים לכל שפה.</p></section><section class='card'><div class='eyebrow'>מבנה שיעור</div><h2>שישה צעדים קבועים</h2><div class='step'><b class='step-no'>1</b><span>מטרת ביצוע ברורה.</span></div><div class='step'><b class='step-no'>2</b><span>הקשר מובן בהאזנה או בקריאה.</span></div><div class='step'><b class='step-no'>3</b><span>מיקוד בצליל, אוצר מילים או תבנית.</span></div><div class='step'><b class='step-no'>4</b><span>תרגול מונחה.</span></div><div class='step'><b class='step-no'>5</b><span>שליפה מהזיכרון בלי רמז.</span></div><div class='step'><b class='step-no'>6</b><span>העברה למצב חדש וחזרה לאורך זמן.</span></div></section>";
+}
+function progress(){
+ setScreen("progress","ההתקדמות שלי","המדד משלב שיעורים ותרגולי שיחה.");
+ const n=done[lang]||0;
+ main.innerHTML="<section class='card'><div class='eyebrow'>"+META[lang].name+"</div><h2>"+n+" מתוך 16 שיעורי בסיס הושלמו</h2>"+bar(n,16)+"<div class='stats'><span>השלמת יחידות הבסיס</span><b>"+Math.round(n/16*100)+"%</b></div><p class='muted'>תרגולי שיחה שהושלמו: "+(convDone[lang]||0)+"</p><button class='btn' onclick='lessons()'>למפת הרמות והיחידות</button><button class='btn secondary' onclick='conversationHome()'>לתרגול שיחה</button><button class='btn light' onclick='choose()'>בחירת שפה אחרת</button></section>"+levelMap()+"<p class='notice'>הנתונים נשמרים בדפדפן הזה בלבד ואינם מסתנכרנים עם אפליקציית Android.</p>";
+}
+
 home();
 </script>
 </body>
