@@ -361,11 +361,40 @@ public class MainActivity extends Activity {
         LinearLayout teacherBox=card();teacherBox.addView(txt(teacher+" מסביר",16,true,GREEN));teacherBox.addView(txt("קחו רגע להקשיב ולחזור בקול. אין צורך למהר. אחרי שתהיו מוכנים, עברו לתרגול קצר כדי לוודא שהרעיון ברור.",14,false,MUTED));content.addView(teacherBox,margin(-1,-2,16,0,16,12));
         content.addView(action("הבנתי – לתרגול",GREEN,()->{exerciseIndex=0;showLessonExercise();}),margin(-1,dp(54),16,0,16,20));
     }
+    private String exerciseQuestionForRound(){
+        String[] l=lessons()[lessonIndex];
+        if(exerciseIndex==0)return lessonQuestion();
+        if(exerciseIndex==1)return "איזה תעתיק עברי מתאים למשמעות: "+l[3]+"?";
+        return "מה משמעות הדוגמה שנשמעה?";
+    }
+    private String[] exerciseChoicesForRound(){
+        String[] l=lessons()[lessonIndex];String[][] all=lessons();
+        if(exerciseIndex==0)return lessonChoices();
+        if(exerciseIndex==1)return new String[]{l[2],all[(lessonIndex+1)%all.length][2],all[(lessonIndex+2)%all.length][2]};
+        return new String[]{l[7],all[(lessonIndex+3)%all.length][3],all[(lessonIndex+5)%all.length][3]};
+    }
+    private int correctExerciseChoice(){return exerciseIndex==0?Integer.parseInt(lessons()[lessonIndex][12])-1:0;}
     private void showLessonExercise(){
-        screen="exercise";updateNav();String[] l=lessons()[lessonIndex];base("בדיקת הבנה","שאלה אחת קצרה על מה שלמדנו.");
-        LinearLayout p=card();p.addView(txt(lessonQuestion(),18,true,INK),margin(-1,-2,0,0,0,16));
-        String[] opts=lessonChoices();for(int i=0;i<3;i++){final int n=i+1;Button b=button(opts[i],0xFFF0EDE4);b.setTextColor(INK);p.addView(b,margin(-1,dp(54),0,7,0,0));b.setOnClickListener(v->{if(n==Integer.parseInt(l[12])){scheduleReview(lessonIndex,true);Toast.makeText(this,"נכון מאוד! "+teacher+" גאה בהתקדמות שלך.",Toast.LENGTH_SHORT).show();int next=Math.max(completed(),lessonIndex+1);prefs.edit().putInt(courseKey()+"_completed",next).apply();showLessonDone(true);}else{scheduleReview(lessonIndex,false);new android.app.AlertDialog.Builder(this).setTitle("כמעט!").setMessage("לא נורא. התרגיל יחזור בחזרה הקרובה. חזרו להסבר ונסו שוב.").setPositiveButton("לנסות שוב",(d,w)->showLessonExercise()).setNegativeButton("לחזור להסבר",(d,w)->showLesson()).show();}});}
+        screen="exercise";updateNav();
+        base("תרגול · בדיקה "+(exerciseIndex+1)+" מתוך 3","בודקים הבנה, התאמת משמעות והבנת דוגמה.");
+        LinearLayout p=card();p.addView(txt(exerciseQuestionForRound(),18,true,INK),margin(-1,-2,0,0,0,16));
+        ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(3);bar.setProgress(exerciseIndex+1);p.addView(bar,new LinearLayout.LayoutParams(-1,dp(7)));
+        String[] opts=exerciseChoicesForRound();
+        for(int i=0;i<3;i++){
+            final int n=i;Button button=button(opts[i],0xFFF0EDE4);button.setTextColor(INK);
+            p.addView(button,margin(-1,dp(54),0,7,0,0));
+            button.setOnClickListener(v->{
+                if(n==correctExerciseChoice()){
+                    if(exerciseIndex<2){exerciseIndex++;Toast.makeText(this,"נכון. ממשיכים לבדיקה הבאה.",Toast.LENGTH_SHORT).show();showLessonExercise();}
+                    else{scheduleReview(lessonIndex,true);Toast.makeText(this,"כל שלוש הבדיקות הושלמו בהצלחה.",Toast.LENGTH_SHORT).show();int next=Math.max(completed(),lessonIndex+1);prefs.edit().putInt(courseKey()+"_completed",next).apply();showLessonDone(true);}
+                }else{
+                    scheduleReview(lessonIndex,false);
+                    new android.app.AlertDialog.Builder(this).setTitle("כמעט!").setMessage("לא נורא. חזרו להסבר, הקשיבו שוב ונסו פעם נוספת.").setPositiveButton("לנסות שוב",(d,w)->showLessonExercise()).setNegativeButton("לחזור להסבר",(d,w)->showLesson()).show();
+                }
+            });
+        }
         content.addView(p,margin(-1,-2,16,10,16,14));
+        if(exerciseIndex>0)content.addView(action("חזרה להסבר",RUST,()->showLesson()),margin(-1,dp(48),16,0,16,12));
     }
     private void showLessonDone(boolean ok){
         screen="done";updateNav();base("התקדמות יפה!","כל שיעור הוא עוד צעד בדרך.");
