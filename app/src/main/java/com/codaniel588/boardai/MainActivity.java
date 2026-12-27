@@ -3,6 +3,9 @@ package com.codaniel588.boardai;
 import android.app.Activity;
 import android.os.Bundle;
 import android.content.SharedPreferences;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.speech.RecognizerIntent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -26,6 +29,8 @@ public class MainActivity extends Activity {
     private String teacher="נועם";
     private TextView lessonStatus;
     private MediaPlayer audioPlayer;
+    private static final int REQUEST_CONVERSATION_SPEECH=7101, REQUEST_CONVERSATION_MIC=7102;
+    private int conversationScenario=0,conversationTurn=0;
 
     private final String[][] englishLessons={
         {"אותיות וצלילים","A  B  C","אֵיי / בִּי / סִי","שלוש האותיות הראשונות באנגלית","מתחילים מהבסיס: באנגלית כותבים משמאל לימין. לכל אות יש שם וגם צליל. בהמשך נלמד לחבר צלילים למילים, ולא רק לשנן אותן.","A is for apple.","אֵיי אִיז פוֹר אַפֶּל","A היא האות הראשונה במילה תפוח.","איזו אות פותחת את המילה Apple?","A","B","C","1"},
@@ -188,11 +193,11 @@ public class MainActivity extends Activity {
     }
     private void updateNav(){
         nav.removeAllViews();
-        String[][] items={{"בית","⌂","home"},{"שיעורים","▤","lessons"},{"חזרה","↻","review"},{"שיטה","◎","method"},{"התקדמות","◷","progress"}};
+        String[][] items={{"בית","⌂","home"},{"שיעורים","▤","lessons"},{"שיחה","◉","conversation"},{"חזרה","↻","review"},{"שיטה","◎","method"},{"התקדמות","◷","progress"}};
         for(String[] it:items){LinearLayout tab=new LinearLayout(this);tab.setOrientation(1);tab.setGravity(Gravity.CENTER);
             TextView ic=txt(it[1],20,true,screen.equals(it[2])?GREEN:MUTED);ic.setGravity(Gravity.CENTER);
             TextView tx=txt(it[0],11,true,screen.equals(it[2])?GREEN:MUTED);tx.setGravity(Gravity.CENTER);tab.addView(ic);tab.addView(tx);
-            tab.setOnClickListener(v->{screen=it[2];updateNav();if(screen.equals("home"))showHome();else if(screen.equals("lessons"))showLessons();else if(screen.equals("review"))showReview();else if(screen.equals("method"))showMethodology();else showProgress();});
+            tab.setOnClickListener(v->{screen=it[2];updateNav();if(screen.equals("home"))showHome();else if(screen.equals("lessons"))showLessons();else if(screen.equals("conversation"))showConversation();else if(screen.equals("review"))showReview();else if(screen.equals("method"))showMethodology();else showProgress();});
             nav.addView(tab,new LinearLayout.LayoutParams(0,-1,1));}
     }
     private boolean isArabic(){return !course.equals("en");}
@@ -270,54 +275,50 @@ public class MainActivity extends Activity {
     }
 
     private String moduleName(int module){
-        String[] names={"יסודות וביטחון","תקשורת יומיומית","הרחבת השפה","שימוש עצמאי"};
+        String[] names={"יסודות וביטחון","תקשורת יומיומית","הרחבת השפה","שימוש עצמאי","בינוני גבוה","מתקדם","שליטה גבוהה מאוד"};
         return names[Math.max(0,Math.min(module,names.length-1))];
     }
     private String moduleGoal(int module){
-        String[] goals={
-            "צלילים ראשונים, מילים שימושיות ובניית משפט קצר.",
-            "שאלות, בקשות, זמן ושיחות קצרות במצבים מוכרים.",
-            "הרחבת משפטים, פעלים ומבנים שכיחים.",
-            "מצבים מורכבים יותר, הבנת קטע ושיחה רציפה."
-        };
+        String[] goals={"צלילים ראשונים, מילים שימושיות ובניית משפט קצר.","שאלות, בקשות, זמן ושיחות קצרות במצבים מוכרים.","הרחבת משפטים, פעלים ומבנים שכיחים.","מצבים מורכבים יותר, הבנת קטע ושיחה רציפה.","ניהול דיון, ביסוס טיעון והבנת תוכן מורכב.","שימוש גמיש בשפה ללימודים, עבודה ומשמעויות מרומזות.","דיוק בניואנסים, סגנון, הומור ותקשורת מורכבת."};
         return goals[Math.max(0,Math.min(module,goals.length-1))];
+    }
+    private String[] advancedTopics(int m){
+        if(course.equals("ma"))return m==4?new String[]{"שיחה טבעית ומהירה","הבדלי אזורים","משלב חברתי","הומור והבעה"}:m==5?new String[]{"שפה מקצועית מקומית","הבנת דוברים שונים","ניבים ורמזים","תיווך בין דריג'ה לספרותית"}:new String[]{"שליטה בניואנסים","סגנון והקשר","שיחה מורכבת","הבנת תרבות ושונות לשונית"};
+        if(course.equals("ar"))return m==4?new String[]{"דיון בטקסטים","משלב תקני ומדיה","הבעת טיעון","כתיבה מובנית"}:m==5?new String[]{"טקסטים עיוניים","נאום והצגה","דקדוק וסגנון מתקדם","משמעות מרומזת"}:new String[]{"רטוריקה וניואנסים","ספרות וטקסט מורכב","תיווך ופרשנות","שימוש מדויק וגמיש"};
+        return m==4?new String[]{"דיון וטיעון","חדשות ומידע","משלב רשמי ולא רשמי","שיחה ספונטנית"}:m==5?new String[]{"אנגלית מקצועית ואקדמית","הצגת רעיונות מורכבים","ניבים ומשמעות מרומזת","כתיבה מתקדמת"}:new String[]{"ניואנסים והומור","סגנונות ודיאלקטים","דיון מורכב","סיכום ותיווך מידע"};
     }
     private void addCurriculumModules(){
         int done=completed();String[][] all=lessons();
-        for(int m=0;m<4;m++){
-            int first=m*4,finished=Math.max(0,Math.min(4,done-first));
-            LinearLayout box=card();
-            LinearLayout heading=new LinearLayout(this);heading.setOrientation(0);heading.setGravity(Gravity.CENTER_VERTICAL);
+        for(int m=0;m<7;m++){
+            int first=m*4,finished=m<4?Math.max(0,Math.min(4,done-first)):0;
+            LinearLayout box=card(),heading=new LinearLayout(this);heading.setOrientation(0);heading.setGravity(Gravity.CENTER_VERTICAL);
             LinearLayout titleCol=new LinearLayout(this);titleCol.setOrientation(1);
             titleCol.addView(txt("תחנה "+(m+1)+" · "+moduleName(m),16,true,INK));
             titleCol.addView(txt(moduleGoal(m),12,false,MUTED),margin(-1,-2,0,4,0,0));
             heading.addView(titleCol,new LinearLayout.LayoutParams(0,-2,1));
-            String state=finished==4?"הושלם":finished>0?"בתהליך":(done==first?"השלב הבא":"ממתין");
-            heading.addView(txt(state,11,true,finished==4?GREEN:(done==first?RUST:MUTED)));
-            box.addView(heading);
-            TextView count=txt(finished+" מתוך 4 שיעורים הושלמו",12,false,MUTED);
-            count.setPadding(0,dp(8),0,dp(4));box.addView(count);
-            ProgressBar stageBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
-            stageBar.setMax(4);stageBar.setProgress(finished);box.addView(stageBar,new LinearLayout.LayoutParams(-1,dp(7)));
-            for(int i=first;i<Math.min(first+4,all.length);i++){
-                final int n=i;String[] l=all[i];boolean unlocked=n<=done,finishedLesson=n<done;
-                LinearLayout row=new LinearLayout(this);row.setOrientation(0);row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setPadding(0,dp(10),0,dp(8));
-                TextView number=txt(finishedLesson?"✓":(i+1)+".",16,true,finishedLesson?GREEN:(unlocked?RUST:MUTED));
-                row.addView(number,margin(dp(34),-2,0,0,7,0));
-                LinearLayout detail=new LinearLayout(this);detail.setOrientation(1);
-                detail.addView(txt(l[0],14,true,INK));
-                detail.addView(txt(finishedLesson?"הושלם · אפשר לחזור ולתרגל":(unlocked?"השיעור הבא המומלץ":"ייפתח לאחר השלמת השיעור הקודם"),11,false,MUTED));
-                row.addView(detail,new LinearLayout.LayoutParams(0,-2,1));
-                if(unlocked)row.setOnClickListener(v->{lessonIndex=n;showLesson();});else row.setAlpha(0.48f);
-                box.addView(row,margin(-1,-2,0,0,0,2));
+            String state=m>=4?"מפת יעד · בפיתוח":finished==4?"הושלם":finished>0?"בתהליך":done==first?"השלב הבא":"ממתין";
+            heading.addView(txt(state,11,true,m>=4?MUTED:finished==4?GREEN:done==first?RUST:MUTED));box.addView(heading);
+            if(m<4){
+                box.addView(txt(finished+" מתוך 4 שיעורים הושלמו",12,false,MUTED),margin(-1,-2,0,8,0,4));
+                ProgressBar pb=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);pb.setMax(4);pb.setProgress(finished);box.addView(pb,new LinearLayout.LayoutParams(-1,dp(7)));
+                for(int i=first;i<Math.min(first+4,all.length);i++){
+                    final int n=i;String[] l=all[i];boolean unlocked=n<=done,complete=n<done;
+                    LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(0,dp(10),0,dp(8));
+                    row.addView(txt(complete?"✓":(i+1)+".",16,true,complete?GREEN:unlocked?RUST:MUTED),margin(dp(34),-2,0,0,7,0));
+                    LinearLayout detail=new LinearLayout(this);detail.setOrientation(1);detail.addView(txt(l[0],14,true,INK));detail.addView(txt(complete?"הושלם · פתוח לחזרה":unlocked?"השיעור הבא המומלץ":"ייפתח לאחר השלמת השיעור הקודם",11,false,MUTED));
+                    row.addView(detail,new LinearLayout.LayoutParams(0,-2,1));if(unlocked)row.setOnClickListener(v->{lessonIndex=n;showLesson();});else row.setAlpha(0.48f);
+                    box.addView(row);
+                }
+            }else{
+                box.addView(txt("תוכנית תוכן מתקדמת — עדיין לא כל השיעורים וההערכות נכתבו ונבדקו.",12,false,MUTED),margin(-1,-2,0,8,0,3));
+                for(String topic:advancedTopics(m))box.addView(txt("•  "+topic,13,false,INK),margin(-1,-2,0,4,0,2));
             }
             content.addView(box,margin(-1,-2,16,0,16,11));
         }
     }
     private void showHome(){
         screen="home";nav.setVisibility(View.VISIBLE);updateNav();base("שלום, ממשיכים להתקדם","המורה "+teacher+" מלווה אותך בכל שלב.");
-        int done=completed(),total=lessons().length,currentModule=Math.min(3,done/4);
+        int done=completed(),total=lessons().length,currentModule=Math.min(6,done/4);
         LinearLayout courseBox=card();
         courseBox.addView(txt("המסלול הפעיל: "+language(),18,true,GREEN));
         courseBox.addView(txt("רמת פתיחה: "+prefs.getString(courseKey()+"_level","מתחילים מאפס"),13,false,MUTED),margin(-1,-2,0,4,0,0));
@@ -330,7 +331,7 @@ public class MainActivity extends Activity {
         LinearLayout hero=card();hero.setBackground(bg(GREEN,18));
         hero.addView(txt("לומדים צעד אחר צעד",22,true,PAPER));
         hero.addView(txt("בכל שיעור מקשיבים, מבינים, לומדים נקודה אחת ומתרגלים. השיעור הבא נפתח לאחר הצלחה.",14,false,0xFFE8EDE5),margin(-1,-2,0,7,0,13));
-        hero.addView(action(done>=total?"חזרה על תוכנית הלימוד":(done==0?"מתחילים מהשיעור הראשון":"ממשיכים לשיעור הבא"),RUST,()->{
+        hero.addView(action(done>=total?"מפת הדרך לרמות המתקדמות":(done==0?"מתחילים מהשיעור הראשון":"ממשיכים לשיעור הבא"),RUST,()->{
             if(done>=total)showLessons();else{lessonIndex=done;showLesson();}
         }));
         content.addView(hero,margin(-1,-2,16,0,16,14));
@@ -442,7 +443,7 @@ public class MainActivity extends Activity {
         p.addView(txt("ציון מבחן ההתאמה: "+prefs.getInt(courseKey()+"_placement",0)+" מתוך 8",13,false,MUTED),margin(-1,-2,0,10,0,0));
         p.addView(action("לחזור על מבחן ההתאמה",RUST,()->{placementIndex=0;placementScore=0;showPlacementIntro();}),margin(-1,dp(48),0,10,0,0));
         content.addView(p,margin(-1,-2,16,0,16,12));
-        for(int m=0;m<4;m++){
+        for(int m=0;m<7;m++){
             int first=m*4,finished=Math.max(0,Math.min(4,done-first));
             LinearLayout stageCard=card();stageCard.addView(txt("תחנה "+(m+1)+" · "+moduleName(m),16,true,INK));
             stageCard.addView(txt(moduleGoal(m),12,false,MUTED),margin(-1,-2,0,5,0,0));
