@@ -233,7 +233,7 @@ public class MainActivity extends Activity {
         c.addView(action("בחירת מסלול "+title,GREEN,()->{course=code;prefs.edit().putString("active_course",course).apply();if(prefs.getBoolean("course_"+course+"_started",false))showHome();else showPlacementIntro();}));
         parent.addView(c,margin(-1,-2,0,8,0,10));
     }
-    private void teacherNote(){LinearLayout c=card();c.addView(txt("המורה הווירטואלי: "+teacher,16,true,GREEN));c.addView(txt("נועם מסביר בעברית, משמיע דוגמאות, מתרגל איתך ומציע תיקון והכוונה. השיעורים פועלים ללא חיבור לרשת.",13,false,MUTED));content.addView(c,margin(-1,-2,16,0,16,20));}
+    private void teacherNote(){LinearLayout c=card();c.addView(txt("המורה הווירטואלי: "+teacher,16,true,GREEN));c.addView(txt("נועם מסביר בעברית, משמיע דוגמאות ומתרגל איתך. חומרי הלימוד פועלים ללא רשת; זיהוי דיבור תלוי בשירות המותקן במכשיר ועלול לדרוש חיבור.",13,false,MUTED));content.addView(c,margin(-1,-2,16,0,16,20));}
 
     private void showPlacementIntro(){
         screen="placementIntro";nav.setVisibility(View.GONE);content.removeAllViews();LinearLayout p=card();p.setPadding(dp(22),dp(25),dp(22),dp(25));
@@ -528,7 +528,7 @@ public class MainActivity extends Activity {
         screen="conversation";updateNav();base("שיחה · "+conversationScenarioNames()[conversationScenario],"חילוף "+(conversationTurn+1)+" מתוך "+turns.length+". כל ההנחיות בעברית.");
         LinearLayout p=card();p.addView(txt("הקשיבו לבן השיח",12,true,GREEN));
         p.addView(txt(t[1],17,true,INK),margin(-1,-2,0,7,0,8));
-        p.addView(action("▶  השמעת בן השיח",RUST,()->speak(t[0])),margin(-1,dp(48),0,4,0,15));
+        p.addView(action("▶  השמעת בן השיח",RUST,()->speakConversation(t[0])),margin(-1,dp(48),0,4,0,15));
         p.addView(txt("התור שלכם",12,true,GREEN));p.addView(txt(t[2],19,true,INK),margin(-1,-2,0,5,0,10));
         p.addView(action("🎙  הקלטת התשובה בקול",GREEN,()->startConversationSpeech()),margin(-1,dp(52),0,4,0,7));
         p.addView(action(revealHint?"רמז ההגייה":"הצגת רמז בעברית",0xFF8A765A,()->showConversationTurn(null,true)),margin(-1,dp(48),0,5,0,8));
@@ -538,6 +538,15 @@ public class MainActivity extends Activity {
         String[] choices={t[5],t[6],t[7]};
         for(int i=0;i<3;i++){final int n=i;Button b=button(choices[i],0xFFF0EDE4);b.setTextColor(INK);p.addView(b,margin(-1,dp(48),0,5,0,0));b.setOnClickListener(v->{if(n==0)conversationSuccess();else showConversationTurn("התגובה אינה מתאימה להקשר. חשבו מה בן השיח שאל ונסו שוב.",revealHint);});}
         content.addView(p,margin(-1,-2,16,0,16,16));
+    }
+    private void speakConversation(String text){
+        if(tts==null||!ttsReady){Toast.makeText(this,"מנוע ההקראה עדיין נטען. נסו שוב בעוד רגע.",Toast.LENGTH_SHORT).show();return;}
+        Locale loc=course.equals("ma")?new Locale("ar","MA"):(isArabic()?new Locale("ar"):Locale.US);
+        int result=tts.setLanguage(loc);
+        if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){
+            Toast.makeText(this,"לא מותקן במכשיר קול מתאים לשפה. אפשר להמשיך לפי הרמז בעברית.",Toast.LENGTH_LONG).show();return;
+        }
+        tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"conversation");
     }
     private void startConversationSpeech(){
         if(android.os.Build.VERSION.SDK_INT>=23&&checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){
@@ -591,11 +600,13 @@ public class MainActivity extends Activity {
         int done=completed(),total=lessons().length,currentModule=Math.min(3,done/4);
         LinearLayout p=card();p.addView(txt(language(),20,true,GREEN));
         p.addView(txt("רמת פתיחה: "+prefs.getString(courseKey()+"_level","מתחילים מאפס"),14,true,INK),margin(-1,-2,0,8,0,0));
+        p.addView(txt("תרגולי שיחה שהושלמו: "+prefs.getInt(courseKey()+"_conversation_completed",0),13,true,GREEN),margin(-1,-2,0,6,0,0));
         p.addView(txt(done>=total?"כל 16 השיעורים הושלמו":"התחנה הנוכחית: "+moduleName(currentModule),14,true,GREEN),margin(-1,-2,0,4,0,0));
         p.addView(txt("שיעורים שהושלמו: "+done+" מתוך "+total,13,false,MUTED),margin(-1,-2,0,5,0,0));
         ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(total);bar.setProgress(done);p.addView(bar,new LinearLayout.LayoutParams(-1,dp(8)));
         p.addView(txt("ציון מבחן ההתאמה: "+prefs.getInt(courseKey()+"_placement",0)+" מתוך 8",13,false,MUTED),margin(-1,-2,0,10,0,0));
         p.addView(action("לחזור על מבחן ההתאמה",RUST,()->{placementIndex=0;placementScore=0;showPlacementIntro();}),margin(-1,dp(48),0,10,0,0));
+        p.addView(action("תרגול שיחה מול המערכת",GREEN,()->showConversation()),margin(-1,dp(48),0,7,0,0));
         content.addView(p,margin(-1,-2,16,0,16,12));
         for(int m=0;m<7;m++){
             int first=m*4,finished=Math.max(0,Math.min(4,done-first));
