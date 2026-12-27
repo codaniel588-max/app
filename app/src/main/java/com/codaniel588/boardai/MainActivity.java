@@ -359,7 +359,9 @@ public class MainActivity extends Activity {
     private boolean playDarijaRecording(String text){
         if(!isMoroccan())return false;
         int index=Math.max(0,Math.min(lessonIndex,moroccanLessons.length-1));
-        String asset=String.format(Locale.US,"audio/ma/lesson_%02d.mp3",index+1);
+        String[] lesson=moroccanLessons[index];
+        String kind=text.equals(lesson[5])?"example":"phrase";
+        String asset=String.format(Locale.US,"audio/ma/lesson_%02d_%s.mp3",index+1,kind);
         try{
             if(audioPlayer!=null){audioPlayer.release();audioPlayer=null;}
             audioPlayer=new MediaPlayer();
