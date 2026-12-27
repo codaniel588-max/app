@@ -20,7 +20,7 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private boolean ttsReady=false;
     private String screen="home";
-    private int quizIndex=0, quizScore=0, learned=0;
+    private int quizIndex=0, quizScore=0, learned=0, placementIndex=0, placementScore=0;
     private EditText chatInput;
     private LinearLayout chatMessages;
     private String scenario="היכרות";
@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         tts=new TextToSpeech(this,status->{ if(status==TextToSpeech.SUCCESS){ int result=tts.setLanguage(Locale.US); ttsReady=result!=TextToSpeech.LANG_MISSING_DATA && result!=TextToSpeech.LANG_NOT_SUPPORTED; }});
         buildShell();
-        showHome();
+        if(prefsHolder.getBoolean("placement_done",false)) showHome(); else showPlacementIntro();
     }
 
     private void buildShell(){
@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
         root.addView(nav,new LinearLayout.LayoutParams(-1,dp(66)));
         setContentView(root);
         updateNav();
+        nav.setVisibility(prefsHolder.getBoolean("placement_done",false)?View.VISIBLE:View.GONE);
     }
 
     private void updateNav(){
@@ -74,8 +75,73 @@ public class MainActivity extends Activity {
         content.addView(head,margin(-1,-2,0,0,0,14));
     }
 
+
+    private final String[][] placementQuestions={
+        {"Choose the correct translation: Hello","שלום","להתראות","בבקשה","1"},
+        {"Complete: I ___ a student.","am","is","are","1"},
+        {"What is the meaning of "usually"?","לעיתים רחוקות","בדרך כלל","אף פעם","2"},
+        {"Choose the correct sentence.","She go to work.","She going to work.","She goes to work.","3"},
+        {"Complete: I have lived here ___ 2020.","for","since","during","2"},
+        {"What does "although" express?","ניגוד","סיבה","תוצאה","1"},
+        {"Choose the best response: "Would you mind opening the window?"","Not at all.","Yes, I would mind it.","I don't know window.","1"},
+        {"Complete: If I had known, I ___ you.","will call","would have called","called","2"}
+    };
+
+    private void showPlacementIntro(){
+        screen="placement"; nav.setVisibility(View.GONE); content.removeAllViews();
+        LinearLayout page=card(); page.setPadding(dp(22),dp(26),dp(22),dp(24));
+        TextView mark=txt("ENGLISH • מבחן התאמה",12,true,PURPLE); page.addView(mark);
+        page.addView(txt("בואו נמצא את הרמה שלך",27,true,INK),margin(-1,-2,0,12,0,0));
+        page.addView(txt("לפני שמתחילים, נבדוק בקצרה מה כבר מוכר לך באנגלית. לפי התוצאה נבנה לך מסלול לימוד מתאים.",16,false,MUTED),margin(-1,-2,0,6,0,18));
+        page.addView(txt("• 8 שאלות קצרות\n• רמת קושי שעולה בהדרגה\n• אין ציון עובר או נכשל\n• אפשר לחזור על המבחן בכל עת",15,false,INK),margin(-1,-2,0,0,0,20));
+        page.addView(action("מתחילים במבחן",PURPLE,()->{placementIndex=0;placementScore=0;showPlacementQuestion();}));
+        content.addView(page,margin(-1,-2,16,32,16,16));
+        TextView offline=txt("המבחן פועל ללא אינטרנט ונשמר רק במכשיר.",12,false,MUTED);offline.setGravity(Gravity.CENTER);content.addView(offline);
+    }
+
+    private void showPlacementQuestion(){
+        screen="placement"; content.removeAllViews();
+        LinearLayout header=card(); header.addView(txt("מבחן מיון לרמה",13,true,PURPLE));
+        header.addView(txt("שאלה "+(placementIndex+1)+" מתוך "+placementQuestions.length,20,true,INK),margin(-1,-2,0,8,0,8));
+        ProgressBar progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(placementQuestions.length);progress.setProgress(placementIndex+1);
+        header.addView(progress,new LinearLayout.LayoutParams(-1,dp(8)));
+        content.addView(header,margin(-1,-2,16,18,16,12));
+        String[] q=placementQuestions[placementIndex];
+        LinearLayout panel=card();panel.addView(txt(q[0],21,true,INK),margin(-1,-2,0,0,0,18));
+        String[] options={q[1],q[2],q[3]};
+        for(int i=0;i<3;i++){
+            final int selected=i+1;
+            Button choice=button(options[i],0xFFF0F2F8);choice.setTextColor(INK);
+            panel.addView(choice,margin(-1,dp(56),0,7,0,0));
+            choice.setOnClickListener(v->{if(selected==Integer.parseInt(q[4]))placementScore++;placementIndex++;if(placementIndex<placementQuestions.length)showPlacementQuestion();else showPlacementResult();});
+        }
+        content.addView(panel,margin(-1,-2,16,0,16,14));
+        TextView help=txt("בחרו את התשובה המתאימה ביותר. אין הגבלת זמן.",13,false,MUTED);help.setGravity(Gravity.CENTER);content.addView(help);
+    }
+
+    private void showPlacementResult(){
+        int score=placementScore; String level,detail,route;
+        if(score<=2){level="מתחילים";detail="נתחיל מהיסודות: מילים יומיומיות, משפטים קצרים והיכרות עם הזמנים.";route="אוצר מילים בסיסי";}
+        else if(score<=4){level="בסיסי";detail="נחזק אוצר מילים, מבנה משפטים ושיחות קצרות מהיום־יום.";route="משפטים ושיחות יומיומיות";}
+        else if(score<=6){level="בינוני";detail="נתרגל שיחה שוטפת יותר, זמנים מורכבים והבנת טקסטים.";route="שיחה ודקדוק ברמה בינונית";}
+        else {level="מתקדם";detail="נתמקד בדיוק, ביטויים טבעיים, הבנת הנקרא ושיחה מורכבת.";route="אנגלית מתקדמת";}
+        prefsHolder.edit().putBoolean("placement_done",true).putInt("placement_score",score).putString("level_name",level).putString("learning_route",route).apply();
+        screen="placementResult";content.removeAllViews();
+        LinearLayout result=card();result.setPadding(dp(22),dp(28),dp(22),dp(26));
+        TextView emoji=txt("🎉",38,true,PURPLE);emoji.setGravity(Gravity.CENTER);result.addView(emoji);
+        TextView title=txt("מצאנו את נקודת ההתחלה שלך",23,true,INK);title.setGravity(Gravity.CENTER);result.addView(title,margin(-1,-2,0,8,0,0));
+        TextView levelText=txt("הרמה שלך: "+level,24,true,PURPLE);levelText.setGravity(Gravity.CENTER);result.addView(levelText,margin(-1,-2,0,14,0,0));
+        TextView scoreText=txt("ענית נכון על "+score+" מתוך "+placementQuestions.length+" שאלות",15,true,MUTED);scoreText.setGravity(Gravity.CENTER);result.addView(scoreText);
+        result.addView(txt(detail,15,false,INK),margin(-1,-2,0,18,0,0));
+        result.addView(txt("המסלול המומלץ: "+route,16,true,TEAL),margin(-1,-2,0,16,0,18));
+        result.addView(action("למסלול הלימוד שלי",PURPLE,()->{nav.setVisibility(View.VISIBLE);screen="home";updateNav();showHome();}));
+        content.addView(result,margin(-1,-2,16,36,16,18));
+    }
+
     private void showHome(){
         screen="home"; updateNav(); base("מתחילים לדבר אנגלית","כמה דקות ביום, והביטחון באנגלית גדל.");
+        LinearLayout levelCard=card(); levelCard.addView(txt("הרמה שלך: "+prefsHolder.getString("level_name","מתחילים"),16,true,TEAL)); levelCard.addView(txt("מסלול הלימוד מותאם לתוצאה שלך במבחן המיון.",13,false,MUTED),margin(-1,-2,0,5,0,0)); content.addView(levelCard,margin(-1,-2,16,0,16,12));
         LinearLayout hero=card(); hero.setBackground(bgDrawable(0xFF242B58,22));
         hero.addView(txt("המסע שלך לאנגלית מתחיל כאן ✨",20,true,WHITE));
         hero.addView(txt("לומדים מילים, מתרגלים שיחות ומתקדמים בקצב שלך.",14,false,0xFFE0E5FF),margin(-1,-2,0,8,0,14));
@@ -189,6 +255,7 @@ public class MainActivity extends Activity {
         LinearLayout c=card(); c.addView(txt("📚  "+learned+" מילים שנלמדו",20,true,INK)); c.addView(txt("המשיכו לחזור על המילים ולתרגל שיחות קצרות מדי יום.",14,false,MUTED),margin(-1,-2,0,8,0,0)); content.addView(c,margin(-1,-2,16,0,16,12));
         LinearLayout d=card(); d.addView(txt("🎯  תוצאת התרגול האחרון",16,true,INK)); d.addView(txt(prefsHolder.getInt("last_score",0)+" תשובות נכונות במבחן האחרון",14,false,MUTED),margin(-1,-2,0,8,0,0)); content.addView(d,margin(-1,-2,16,0,16,12));
         content.addView(action("להמשיך ללמוד",PURPLE,()->{screen="words";updateNav();showWords();}),margin(-1,dp(52),16,8,16,10));
+        content.addView(action("לבצע מבחן מיון מחדש",0xFF77718F,()->{placementIndex=0;placementScore=0;showPlacementIntro();}),margin(-1,dp(52),16,8,16,10));
         TextView offline=txt("הנתונים נשמרים מקומית במכשיר שלך.",12,false,MUTED);offline.setGravity(Gravity.CENTER);content.addView(offline,margin(-1,-2,0,12,0,20));
     }
 
