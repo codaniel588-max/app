@@ -461,6 +461,131 @@ public class MainActivity extends Activity {
         content.addView(review,margin(-1,-2,16,0,16,20));
     }
 
+    private String[] conversationScenarioNames(){
+        if(course.equals("ma"))return new String[]{"היכרות ראשונה","תה מרוקאי","בשוק"};
+        if(isArabic())return new String[]{"היכרות ראשונה","הזמנה בבית קפה","מבקשים הכוונה"};
+        return new String[]{"היכרות ראשונה","בבית קפה","שואלים על הדרך"};
+    }
+    // Each row: spoken partner prompt, Hebrew context, learner task, Hebrew pronunciation hint, match keyword, then three Hebrew fallback choices.
+    private String[][] conversationTurns(){
+        if(course.equals("ma")){
+            if(conversationScenario==1)return new String[][]{
+                {"شنو بغيتي تشرب؟","המוכר שואל מה תרצו לשתות","בקשו תה בבקשה","בְּעְ'ית אַתַאי עַאפַאכּ","أتاي","אני רוצה תה בבקשה","אני מחפש את התחנה","אני מישראל"},
+                {"بالسكر ولا بلا سكر؟","המוכר שואל אם תרצו סוכר או בלי סוכר","בקשו בלי סוכר","בְּלַא סֻכַּר עַאפַאכּ","بلا سكر","בלי סוכר בבקשה","עם הרבה סוכר","מה השעה?"},
+                {"واخا، بالصحة","המוכר מסכים ומאחל לכם ליהנות","הודו לו","שׁוּכְּרַן","شكرا","תודה רבה","אני רוצה מים","איפה אתה גר?"}};
+            if(conversationScenario==2)return new String[][]{
+                {"مرحبا، شنو بغيتي؟","המוכר שואל מה תרצו","שאלו כמה זה עולה","בְּשְחַאל הַאדַא","بشحال","כמה זה עולה?","איפה תחנת הרכבת?","אני רוצה תה"},
+                {"غالي شوية، نعطيك تخفيض","המוכר מציע הנחה","בקשו מחיר טוב יותר","עַטִינִי תַ'מֶן מְזְיַאן","ثمن","תן לי מחיר טוב בבקשה","תודה רבה","איפה אתה גר?"},
+                {"واخا، مرحبا","המוכר מסכים","הודו לו","שׁוּכְּרַן בְּזַּאף","شكرا","תודה רבה","אני רוצה מים","להתראות מחר"}};
+            return new String[][]{
+                {"سلام، شنو سميتك؟","בן השיח מברך ושואל איך קוראים לכם","ענו: קוראים לי דניאל","סְמִיתִי דָנִיָאל","سميتي","אני מציג את שמי","אני מבקש מים","אני נפרד"},
+                {"منين نتا؟","בן השיח שואל מאיפה הגעתם","ענו שאתם מישראל","אַנַא מִן אִסְרַאאִיל","اسرائيل","אני מישראל","אני רוצה קפה","אני גר ליד התחנה"},
+                {"مرحبا بيك","בן השיח מקבל את פניכם","השיבו בתודה","שׁוּכְּרַן","شكرا","תודה רבה","איפה השירותים?","אני רוצה מים"}};
+        }
+        if(isArabic()){
+            if(conversationScenario==1)return new String[][]{
+                {"مَاذَا تُرِيدُ؟","המוכר שואל מה תרצו","בקשו קפה בבקשה","אוּרִידוּ קַהְוַה","قهوة","אני רוצה קפה בבקשה","אני מחפש את התחנה","אני מישראל"},
+                {"هَلْ تُرِيدُ مَاءً أَيْضًا؟","המוכר שואל אם תרצו גם מים","ענו: לא, תודה","לַא שוּכְּרַן","شكرا","לא תודה","כן, אני רוצה מים","מה השעה?"},
+                {"تَفَضَّلْ","המוכר מגיש את ההזמנה","הודו לו","שוּכְּרַן גַ'זִילַן","شكرا","תודה רבה","אני רוצה מים","איפה אתה גר?"}};
+            if(conversationScenario==2)return new String[][]{
+                {"أَيْنَ مَحَطَّةُ الْقِطَارِ؟","בן השיח שואל איפה תחנת הרכבת","שאלו איפה תחנת הרכבת","אַיְנַ מַחַטַּתֻ אֶלְקִטַאר","اين","איפה תחנת הרכבת?","כמה זה עולה?","אני רוצה תה"},
+                {"اِذْهَبْ مُبَاشَرَةً ثُمَّ اِلْتَفِتْ يَمِينًا","בן השיח מסביר ללכת ישר ולפנות ימינה","הודו לו על ההסבר","שוּכְּרַן גַ'זִילַן","شكرا","תודה רבה","לא הבנתי את השם","אני מחפש קפה"},
+                {"عَفْوًا، مَعَ السَّلَامَة","בן השיח נפרד בנימוס","השיבו בפרידה מנומסת","מַעַ אֶסַּלַאמַה","سلامة","להתראות בשלום","אני מישראל","איפה התחנה?"}};
+            return new String[][]{
+                {"مَرْحَبًا، مَا اسْمُكَ؟","בן השיח מברך ושואל לשמך","אמרו: שמי דניאל","אִסְמִי דַאוּד","اسمي","אני מציג את שמי","אני מבקש מים","אני נפרד"},
+                {"مِنْ أَيْنَ أَنْتَ؟","בן השיח שואל מאיפה הגעתם","ענו שאתם מישראל","אַנַא מִן אִסְרַאאִיל","اسرائيل","אני מישראל","אני רוצה קפה","אני גר ליד התחנה"},
+                {"أَهْلًا وَسَهْلًا","בן השיח מקבל את פניכם","השיבו בתודה","שוּכְּרַן גַ'זִילַן","شكرا","תודה רבה","איפה השירותים?","אני רוצה מים"}};
+        }
+        if(conversationScenario==1)return new String[][]{
+            {"Good morning. What would you like?","המוכר שואל מה תרצו להזמין","בקשו קפה בבקשה","אַיי ווּד לַייק אֶ קוֹפִי פְּלִיז","coffee","אני רוצה קפה בבקשה","אני מחפש את התחנה","אני מישראל"},
+            {"Would you like milk?","המוכר שואל אם תרצו חלב","ענו בשלילה מנומסת","נוֹאוּ תֶ'נְק יוּ","thank","לא תודה","כן, אני רוצה חלב","מה השעה?"},
+            {"Anything else?","המוכר שואל אם תרצו עוד משהו","אמרו שזה הכול והודו","דֶ'אטְס אוֹל תֶ'נְק יוּ","thank","זה הכול, תודה","אני רוצה מים","איפה אתה גר?"}};
+        if(conversationScenario==2)return new String[][]{
+            {"Can I help you?","עובר אורח מציע לעזור","שאלו איפה תחנת הרכבת","וֶור אִיז דֶה טְרֵיין סְטֵיישֶן","where is","איפה תחנת הרכבת?","כמה זה עולה?","אני רוצה תה"},
+            {"Go straight and turn left.","בן השיח מסביר ללכת ישר ולפנות שמאלה","הודו לו על ההסבר","תֶ'נְק יוּ וֶרִי מֶאץ'","thank","תודה רבה","לא הבנתי את השם","אני מחפש קפה"},
+            {"You're welcome. Have a nice day!","בן השיח מאחל לכם יום נעים","השיבו באיחול דומה","יוּ טוּ הֶב אֶ נַייס דֵיי","you too","גם לך, יום נעים","אני מישראל","איפה התחנה?"}};
+        return new String[][]{
+            {"Hello! What's your name?","בן השיח מברך ושואל לשמך","הציגו את שמכם בנימוס","מַיי נֵיים אִיז דָנִיֶאל","my name","אני מציג את שמי","אני מבקש מים","אני נפרד"},
+            {"Where are you from?","בן השיח שואל מאיזו מדינה הגעתם","ענו שאתם מישראל","אַיי אֶם פְרוֹם יִזְרִיאֵל","israel","אני מישראל","אני רוצה קפה","אני גר ליד התחנה"},
+            {"Nice to meet you!","בן השיח אומר שנעים לו להכיר אתכם","השיבו שגם לכם נעים להכיר","נַייס טוּ מִיט יוּ טוּ","meet you","גם לי נעים להכיר","איפה השירותים?","תודה על המים"}};
+    }
+    private void showConversation(){
+        screen="conversation";updateNav();base("חדר השיחה עם נועם","תרגול תפקידים: מקשיבים, מבינים ומשיבים בקול.");
+        LinearLayout intro=card();intro.addView(txt("בחרו מצב מהחיים",19,true,GREEN));
+        intro.addView(txt("נועם ישמיע את בן השיח בשפה הנלמדת. אתם תענו בקול, והמערכת תבדוק אם זוהה הביטוי המרכזי. אפשר גם לבחור את משמעות התגובה בעברית.",14,false,MUTED));
+        String[] names=conversationScenarioNames();String[] descriptions={"מפגש ראשון והיכרות","שירות, הזמנה ובקשה מנומסת","שאלת דרך או פתרון מצב יומיומי"};
+        for(int i=0;i<names.length;i++){final int n=i;intro.addView(action(names[i]+" · "+descriptions[i],GREEN,()->{conversationScenario=n;conversationTurn=0;showConversationTurn(null,false);}),margin(-1,dp(50),0,8,0,0));}
+        content.addView(intro,margin(-1,-2,16,0,16,14));
+        LinearLayout note=card();note.addView(txt("חשוב לדעת",14,true,RUST));note.addView(txt("זיהוי הדיבור תלוי בשירות הזיהוי שמותקן במכשיר, ולעיתים דורש חיבור לרשת. אם אינו זמין, ניתן לתרגל באמצעות בחירת תגובה.",13,false,MUTED));content.addView(note,margin(-1,-2,16,0,16,16));
+    }
+    private String[] conversationScenarioNames(){
+        if(course.equals("ma"))return new String[]{"היכרות ראשונה","תה מרוקאי","בשוק"};
+        if(isArabic())return new String[]{"היכרות ראשונה","הזמנה בבית קפה","מבקשים הכוונה"};
+        return new String[]{"היכרות ראשונה","בבית קפה","שואלים על הדרך"};
+    }
+    private void showConversationTurn(String status,boolean revealHint){
+        String[][] turns=conversationTurns();String[] t=turns[conversationTurn];
+        screen="conversation";updateNav();base("שיחה · "+conversationScenarioNames()[conversationScenario],"חילוף "+(conversationTurn+1)+" מתוך "+turns.length+". כל ההנחיות בעברית.");
+        LinearLayout p=card();p.addView(txt("הקשיבו לבן השיח",12,true,GREEN));
+        p.addView(txt(t[1],17,true,INK),margin(-1,-2,0,7,0,8));
+        p.addView(action("▶  השמעת בן השיח",RUST,()->speak(t[0])),margin(-1,dp(48),0,4,0,15));
+        p.addView(txt("התור שלכם",12,true,GREEN));p.addView(txt(t[2],19,true,INK),margin(-1,-2,0,5,0,10));
+        p.addView(action("🎙  הקלטת התשובה בקול",GREEN,()->startConversationSpeech()),margin(-1,dp(52),0,4,0,7));
+        p.addView(action(revealHint?"רמז ההגייה":"הצגת רמז בעברית",0xFF8A765A,()->showConversationTurn(null,true)),margin(-1,dp(48),0,5,0,8));
+        if(revealHint)p.addView(txt("רמז: "+t[3],20,true,RUST),margin(-1,-2,0,5,0,8));
+        if(status!=null)p.addView(txt(status,13,true,GREEN),margin(-1,-2,0,4,0,7));
+        p.addView(txt("תרגול ללא מיקרופון",12,true,MUTED),margin(-1,-2,0,10,0,3));
+        String[] choices={t[5],t[6],t[7]};
+        for(int i=0;i<3;i++){final int n=i;Button b=button(choices[i],0xFFF0EDE4);b.setTextColor(INK);p.addView(b,margin(-1,dp(48),0,5,0,0));b.setOnClickListener(v->{if(n==0)conversationSuccess();else showConversationTurn("התגובה אינה מתאימה להקשר. חשבו מה בן השיח שאל ונסו שוב.",revealHint);});}
+        content.addView(p,margin(-1,-2,16,0,16,16));
+    }
+    private void startConversationSpeech(){
+        if(android.os.Build.VERSION.SDK_INT>=23&&checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},REQUEST_CONVERSATION_MIC);return;
+        }
+        try{
+            Intent intent=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE,course.equals("ma")?"ar-MA":(isArabic()?"ar":"en-US"));
+            intent.putExtra(RecognizerIntent.EXTRA_PROMPT,"אמור: "+conversationTurns()[conversationTurn][3]);
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,3);intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true);
+            startActivityForResult(intent,REQUEST_CONVERSATION_SPEECH);
+        }catch(Exception e){Toast.makeText(this,"שירות זיהוי הדיבור אינו זמין כרגע. אפשר לבחור תשובה בעברית.",Toast.LENGTH_LONG).show();}
+    }
+    @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grantResults){
+        super.onRequestPermissionsResult(requestCode,permissions,grantResults);
+        if(requestCode==REQUEST_CONVERSATION_MIC){
+            if(grantResults.length>0&&grantResults[0]==PackageManager.PERMISSION_GRANTED)startConversationSpeech();
+            else Toast.makeText(this,"לא ניתנה הרשאת מיקרופון. אפשר להמשיך בתרגול ללא מיקרופון.",Toast.LENGTH_LONG).show();
+        }
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode!=REQUEST_CONVERSATION_SPEECH)return;
+        if(resultCode!=RESULT_OK||data==null){showConversationTurn("לא התקבלה הקלטה. נסו שוב או בחרו תגובה בעברית.",false);return;}
+        ArrayList<String> results=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        String key=normalizeSpeech(conversationTurns()[conversationTurn][4]);boolean matched=false;
+        if(results!=null)for(String candidate:results)if(normalizeSpeech(candidate).contains(key)){matched=true;break;}
+        if(matched)conversationSuccess();else showConversationTurn("לא זוהו עדיין מילות המפתח הצפויות. הקשיבו שוב ונסו מחדש.",false);
+    }
+    private String normalizeSpeech(String value){
+        String v=value==null?"":value.toLowerCase(Locale.ROOT);
+        v=v.replaceAll("[\\u064B-\\u065F\\u0670]","");
+        return v.replace('أ','ا').replace('إ','ا').replace('آ','ا').replace('ى','ي').replaceAll("[؟?!,،.]+"," ").trim();
+    }
+    private void conversationSuccess(){
+        if(conversationTurn<conversationTurns().length-1){conversationTurn++;showConversationTurn("התשובה התאימה להקשר. מתקדמים לחילוף הבא.",false);}
+        else{
+            int count=prefs.getInt(courseKey()+"_conversation_completed",0)+1;prefs.edit().putInt(courseKey()+"_conversation_completed",count).apply();
+            screen="conversation";updateNav();base("השיחה הושלמה","ניהלתם חילופי דברים מלאים.");
+            LinearLayout p=card();p.addView(txt("כל הכבוד!",23,true,GREEN));
+            p.addView(txt("תרגלתם הקשבה, הבנת כוונה, תגובה ונימוס. חזרו על אותו תרחיש כדי לשפר שטף, או בחרו תרחיש אחר.",14,false,MUTED),margin(-1,-2,0,8,0,0));
+            p.addView(action("תרגול חוזר",GREEN,()->{conversationTurn=0;showConversationTurn(null,false);}),margin(-1,dp(50),0,9,0,0));
+            p.addView(action("בחירת תרחיש אחר",RUST,()->showConversation()),margin(-1,dp(48),0,7,0,0));
+            content.addView(p,margin(-1,-2,16,12,16,14));
+        }
+    }
+
     private void showProgress(){
         screen="progress";updateNav();base("ההתקדמות שלי","רואים מה כבר נלמד, מה השלב הנוכחי ומה נפתח בהמשך.");
         int done=completed(),total=lessons().length,currentModule=Math.min(3,done/4);
