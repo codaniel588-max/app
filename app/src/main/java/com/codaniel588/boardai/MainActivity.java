@@ -518,11 +518,6 @@ public class MainActivity extends Activity {
         content.addView(intro,margin(-1,-2,16,0,16,14));
         LinearLayout note=card();note.addView(txt("חשוב לדעת",14,true,RUST));note.addView(txt("זיהוי הדיבור תלוי בשירות הזיהוי שמותקן במכשיר, ולעיתים דורש חיבור לרשת. אם אינו זמין, ניתן לתרגל באמצעות בחירת תגובה.",13,false,MUTED));content.addView(note,margin(-1,-2,16,0,16,16));
     }
-    private String[] conversationScenarioNames(){
-        if(course.equals("ma"))return new String[]{"היכרות ראשונה","תה מרוקאי","בשוק"};
-        if(isArabic())return new String[]{"היכרות ראשונה","הזמנה בבית קפה","מבקשים הכוונה"};
-        return new String[]{"היכרות ראשונה","בבית קפה","שואלים על הדרך"};
-    }
     private void showConversationTurn(String status,boolean revealHint){
         String[][] turns=conversationTurns();String[] t=turns[conversationTurn];
         screen="conversation";updateNav();base("שיחה · "+conversationScenarioNames()[conversationScenario],"חילוף "+(conversationTurn+1)+" מתוך "+turns.length+". כל ההנחיות בעברית.");
