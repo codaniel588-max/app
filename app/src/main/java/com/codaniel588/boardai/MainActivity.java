@@ -7,6 +7,8 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.speech.tts.TextToSpeech;
+import android.media.MediaPlayer;
+import java.io.IOException;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
@@ -23,6 +25,7 @@ public class MainActivity extends Activity {
     private boolean placementAudio=false;
     private String teacher="נועם";
     private TextView lessonStatus;
+    private MediaPlayer audioPlayer;
 
     private final String[][] englishLessons={
         {"אותיות וצלילים","A  B  C","אֵיי / בִּי / סִי","שלוש האותיות הראשונות באנגלית","מתחילים מהבסיס: באנגלית כותבים משמאל לימין. לכל אות יש שם וגם צליל. בהמשך נלמד לחבר צלילים למילים, ולא רק לשנן אותן.","A is for apple.","אֵיי אִיז פוֹר אַפֶּל","A היא האות הראשונה במילה תפוח.","איזו אות פותחת את המילה Apple?","A","B","C","1"},
@@ -300,7 +303,7 @@ public class MainActivity extends Activity {
     private void showLessonExercise(){
         screen="exercise";updateNav();String[] l=lessons()[lessonIndex];base("בדיקת הבנה","שאלה אחת קצרה על מה שלמדנו.");
         LinearLayout p=card();p.addView(txt(lessonQuestion(),18,true,INK),margin(-1,-2,0,0,0,16));
-        String[] opts=lessonChoices();for(int i=0;i<3;i++){final int n=i+1;Button b=button(opts[i],0xFFF0EDE4);b.setTextColor(INK);p.addView(b,margin(-1,dp(54),0,7,0,0));b.setOnClickListener(v->{if(n==Integer.parseInt(l[12])){Toast.makeText(this,"נכון מאוד! "+teacher+" גאה בהתקדמות שלך.",Toast.LENGTH_SHORT).show();int next=Math.max(completed(),lessonIndex+1);prefs.edit().putInt(courseKey()+"_completed",next).apply();showLessonDone(true);}else{new android.app.AlertDialog.Builder(this).setTitle("כמעט!").setMessage("לא נורא. חזרו להסבר של "+teacher+" ונסו שוב.").setPositiveButton("לנסות שוב",(d,w)->showLessonExercise()).setNegativeButton("לחזור להסבר",(d,w)->showLesson()).show();}});}
+        String[] opts=lessonChoices();for(int i=0;i<3;i++){final int n=i+1;Button b=button(opts[i],0xFFF0EDE4);b.setTextColor(INK);p.addView(b,margin(-1,dp(54),0,7,0,0));b.setOnClickListener(v->{if(n==Integer.parseInt(l[12])){scheduleReview(lessonIndex,true);Toast.makeText(this,"נכון מאוד! "+teacher+" גאה בהתקדמות שלך.",Toast.LENGTH_SHORT).show();int next=Math.max(completed(),lessonIndex+1);prefs.edit().putInt(courseKey()+"_completed",next).apply();showLessonDone(true);}else{scheduleReview(lessonIndex,false);new android.app.AlertDialog.Builder(this).setTitle("כמעט!").setMessage("לא נורא. התרגיל יחזור בחזרה הקרובה. חזרו להסבר ונסו שוב.").setPositiveButton("לנסות שוב",(d,w)->showLessonExercise()).setNegativeButton("לחזור להסבר",(d,w)->showLesson()).show();}});}
         content.addView(p,margin(-1,-2,16,10,16,14));
     }
     private void showLessonDone(boolean ok){
@@ -309,10 +312,41 @@ public class MainActivity extends Activity {
         if(lessonIndex<lessons().length-1)p.addView(action("לשיעור הבא",GREEN,()->{lessonIndex++;showLesson();}),margin(-1,dp(52),0,12,0,0));
         p.addView(action("חזרה למסלול",RUST,()->showLessons()),margin(-1,dp(50),0,8,0,0));content.addView(p,margin(-1,-2,16,12,16,14));
     }
+    private long reviewDue(int lesson){return prefs.getLong(courseKey()+"_review_due_"+lesson,0L);}
+    private void scheduleReview(int lesson,boolean correct){
+        long now=System.currentTimeMillis();
+        int interval=prefs.getInt(courseKey()+"_review_interval_"+lesson,0);
+        if(!correct){interval=0; prefs.edit().putInt(courseKey()+"_review_interval_"+lesson,0).putLong(courseKey()+"_review_due_"+lesson,now+10L*60L*1000L).apply();return;}
+        long[] days={1L,3L,7L,14L,30L};
+        long delay=days[Math.min(interval,days.length-1)]*24L*60L*60L*1000L;
+        prefs.edit().putInt(courseKey()+"_review_interval_"+lesson,Math.min(interval+1,days.length-1)).putLong(courseKey()+"_review_due_"+lesson,now+delay).apply();
+    }
+    private int dueReviews(){
+        int count=0;long now=System.currentTimeMillis();
+        for(int i=0;i<Math.min(completed(),lessons().length);i++)if(reviewDue(i)<=now)count++;
+        return count;
+    }
     private void showReview(){
-        screen="review";updateNav();base("חזרה וחיזוק","חוזרים על מה שכבר למדת כדי לזכור לאורך זמן.");
-        if(completed()==0){LinearLayout c=card();c.addView(txt("עדיין אין שיעורים שהושלמו",18,true,INK));c.addView(txt("אחרי השיעור הראשון יופיעו כאן תרגילי חזרה.",14,false,MUTED));c.addView(action("לשיעור הראשון",GREEN,()->{lessonIndex=0;showLesson();}));content.addView(c,margin(-1,-2,16,0,16,12));return;}
-        for(int i=0;i<Math.min(completed(),lessons().length);i++){final int n=i;String[] l=lessons()[i];LinearLayout c=card();c.addView(txt(l[0],17,true,INK));c.addView(txt(l[2]+"  ·  "+l[3],14,false,MUTED),margin(-1,-2,0,5,0,0));c.addView(action("האזנה ותרגול מחדש",GREEN,()->{lessonIndex=n;showLesson();}));content.addView(c,margin(-1,-2,16,0,16,9));}
+        screen="review";updateNav();base("חזרה חכמה","נועם מחזיר לתרגול את מה שכדאי לחזק, במרווחים שהולכים וגדלים.");
+        int due=dueReviews();
+        LinearLayout summary=card();
+        summary.addView(txt("מילים ומשפטים שממתינים לחזרה",17,true,GREEN));
+        summary.addView(txt(due==0?"אין כרגע תרגילים שממתינים. החזרה הבאה תופיע כאן בזמן המתאים.":"יש "+due+" יחידות שמומלץ לתרגל עכשיו.",14,false,MUTED),margin(-1,-2,0,6,0,0));
+        content.addView(summary,margin(-1,-2,16,0,16,12));
+        boolean any=false;long now=System.currentTimeMillis();
+        for(int i=0;i<Math.min(completed(),lessons().length);i++){
+            if(reviewDue(i)>now)continue;
+            any=true;final int n=i;String[] l=lessons()[i];LinearLayout c=card();
+            c.addView(txt(l[0],17,true,INK));
+            c.addView(txt(l[2]+"  ·  "+l[3],14,false,MUTED),margin(-1,-2,0,5,0,0));
+            c.addView(action("תרגול חזרה עכשיו",GREEN,()->{lessonIndex=n;showLessonExercise();}));
+            content.addView(c,margin(-1,-2,16,0,16,9));
+        }
+        if(!any){
+            LinearLayout c=card();c.addView(txt("בינתיים אפשר לחזור על כל שיעור שכבר הושלם.",14,false,MUTED));
+            for(int i=0;i<Math.min(completed(),lessons().length);i++){final int n=i;String[] l=lessons()[i];c.addView(action("חזרה: "+l[0],RUST,()->{lessonIndex=n;showLesson();}),margin(-1,dp(46),0,7,0,0));}
+            content.addView(c,margin(-1,-2,16,0,16,12));
+        }
     }
     private void showProgress(){
         screen="progress";updateNav();base("ההתקדמות שלי","כל הנתונים נשמרים בנפרד לכל שפה.");
@@ -322,7 +356,22 @@ public class MainActivity extends Activity {
         content.addView(action("בחירת שפה אחרת",GREEN,()->showChoose()),margin(-1,dp(52),16,0,16,18));
     }
 
+    private boolean playDarijaRecording(String text){
+        if(!isMoroccan())return false;
+        int index=Math.max(0,Math.min(lessonIndex,moroccanLessons.length-1));
+        String asset=String.format(Locale.US,"audio/ma/lesson_%02d.mp3",index+1);
+        try{
+            if(audioPlayer!=null){audioPlayer.release();audioPlayer=null;}
+            audioPlayer=new MediaPlayer();
+            android.content.res.AssetFileDescriptor afd=getAssets().openFd(asset);
+            audioPlayer.setDataSource(afd.getFileDescriptor(),afd.getStartOffset(),afd.getLength());
+            afd.close();audioPlayer.setOnCompletionListener(mp->{mp.release();if(audioPlayer==mp)audioPlayer=null;});
+            audioPlayer.setOnErrorListener((mp,what,extra)->{mp.release();if(audioPlayer==mp)audioPlayer=null;return true;});
+            audioPlayer.prepare();audioPlayer.start();return true;
+        }catch(IOException|IllegalStateException e){if(audioPlayer!=null){audioPlayer.release();audioPlayer=null;}return false;}
+    }
     private void speak(String text){
+        if(isMoroccan()&&playDarijaRecording(text))return;
         if(tts==null||!ttsReady){Toast.makeText(this,"מנוע ההקראה עדיין נטען. נסו שוב בעוד רגע.",Toast.LENGTH_SHORT).show();return;}
         Locale loc=course.equals("ma")?new Locale("ar","MA"):(isArabic()?new Locale("ar"):Locale.US);int result=tts.setLanguage(loc);
         if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){String message=course.equals("ma")?"לא מותקן במכשיר קול מרוקאי מתאים. אפשר להמשיך ללמוד לפי התעתיק העברי המנוקד.":"לא מותקן במכשיר קול מתאים לשפה. אפשר להתקין קול דרך הגדרות המכשיר.";Toast.makeText(this,message,Toast.LENGTH_LONG).show();return;}
@@ -337,5 +386,5 @@ public class MainActivity extends Activity {
     private GradientDrawable bg(int color,int tl,int tr,int bl,int br){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadii(new float[]{dp(tl),dp(tl),dp(tr),dp(tr),dp(br),dp(br),dp(bl),dp(bl)});return d;}
     private LinearLayout.LayoutParams margin(int w,int h,int l,int t,int r,int b){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w,h);p.setMargins(dp(l),dp(t),dp(r),dp(b));return p;}
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
-    @Override protected void onDestroy(){if(tts!=null){tts.stop();tts.shutdown();}super.onDestroy();}
+    @Override protected void onDestroy(){if(audioPlayer!=null){audioPlayer.stop();audioPlayer.release();audioPlayer=null;}if(tts!=null){tts.stop();tts.shutdown();}super.onDestroy();}
 }
