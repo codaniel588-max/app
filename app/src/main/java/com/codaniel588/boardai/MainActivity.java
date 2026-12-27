@@ -82,6 +82,86 @@ public class MainActivity extends Activity {
         {"لَوْ كُنْتُ أَعْلَمُ لَاتَّصَلْتُ","אם אדע אתקשר","אילו ידעתי הייתי מתקשר","אני יודע שהתקשרת","2"}
     };
 
+    private final String[][] moroccanLessons={
+        {"ברכות ושלום","سلام","סְלַאם","שלום","במרוקאית מדוברת משתמשים בברכה קצרה זו במפגש יומיומי. ההגייה מהירה ורכה.","لاباس؟","לַאבַּאס?","הכול בסדר? מה שלומך?","מה פירוש הברכה שנלמדה?","שלום","תודה","להתראות","1"},
+        {"מה שלומך","كيداير؟","כִּידַאיֶר?","מה שלומך? (לגבר)","זו שאלה נפוצה במרוקאית. לנקבה אומרים כִּידַאיְרַה. הביטוי משתנה לפי הפנייה.","لاباس، الحمد لله","לַאבַּאס, לְחַמְדוּלִלַּה","בסדר, תודה לאל.","איך שואלים גבר מה שלומו?","כִּידַאיֶר?","שְׁנוּ סְמִיתְכּ?","בְּשְחַאל?","1"},
+        {"תודה ובבקשה","شكرا","שׁוּכְּרַן","תודה","המילה מובנת בכל רחבי העולם הערבי ונפוצה מאוד גם במרוקו.","بزاف","בְּזַּאף","הרבה מאוד. שׁוּכְּרַן בְּזַּאף – תודה רבה.","מה פירוש שׁוּכְּרַן?","בבקשה","תודה","סליחה","2"},
+        {"להציג את עצמך","سميتي…","סְמִיתִי","קוראים לי…","סְמִיתִי היא הדרך המרוקאית הטבעית לומר קוראים לי, לפני שמוסיפים שם.","أنا من إسرائيل","אַנַא מִן אִסְרַאאִיל","אני מישראל.","איך אומרים קוראים לי…?","סְמִיתִי…","כִּידַאיֶר?","שְׁנוּ הַדַּא?","1"},
+        {"שאלות שימושיות","شنو سميتك؟","שְׁנוּ סְמִיתְכּ?","איך קוראים לך?","שְׁנוּ פירושו מה. סְמִיתְכּ היא שמך. זהו ניסוח יום־יומי במרוקאית.","فين ساكن؟","פִין סַאכֶּן?","איפה אתה גר?","מה פירוש שְׁנוּ סְמִיתְכּ?","איפה אתה גר?","איך קוראים לך?","מה השעה?","2"},
+        {"מילים קטנות חשובות","واخا","וַאחַ׳א","בסדר / מקובל","מילה מרוקאית שימושית מאוד להסכמה, אישור או קבלה של הצעה.","يلا نمشيو","יַאלַּה נְמְשִיוּ","יאללה, בוא נלך.","מתי משתמשים בוַאחַ׳א?","כשמסכימים","כשנפרדים","כשמבקשים מים","1"},
+        {"בבית קפה","بغيت أتاي","בְּעִית אַתַאי","אני רוצה תה","בְּעִית היא צורת עבר מדוברת שמשמשת גם לבקשה מנומסת: אני רוצה. אַתַאי הוא תה מרוקאי.","بلا سكر عافاك","בְּלַא סֻכַּר עַאפַאכּ","בלי סוכר, בבקשה.","מה פירוש בְּעִית אַתַאי?","אני רוצה תה","אני שותה מים","תביא חשבון","1"},
+        {"בשוק ובקניות","بشحال؟","בְּשְחַאל?","כמה זה עולה?","אחת השאלות החשובות בשוק. אפשר להוסיף עַאפַאכּ כדי לרכך את הבקשה.","غالي بزاف","עַ'אלִי בְּזַּאף","יקר מאוד.","איך שואלים כמה זה עולה?","פִין?","בְּשְחַאל?","שְׁנוּ?","2"},
+        {"אוכל וטעמים","بنين","בְּנִין","טעים","תיאור נפוץ לאוכל טעים. בהגייה המרוקאית הצליל האחרון נשמע כמו נון ברורה.","الماكلة بنينة","אֶלְמַאכְּלַה בְּנִינַה","האוכל טעים.","מה פירוש בְּנִין?","טעים","יקר","רחוק","1"},
+        {"כיוונים","فين؟","פִין?","איפה?","מילת שאלה בסיסית למציאת מקום או אדם. אפשר לצרף שם של מקום אחריה.","سير نيشان","סִיר נִישַאן","לך ישר.","מה פירוש פִין?","מתי?","איפה?","למה?","2"},
+        {"תחבורה ותנועה","بغيت نمشي…","בְּעִית נְמְשִי","אני רוצה ללכת ל…","נְמְשִי פירושו ללכת. מוסיפים את שם היעד כדי לבקש להגיע למקום.","طاكسي عافاك","טַאכְּסִי עַאפַאכּ","מונית, בבקשה.","מה פירוש נְמְשִי?","ללכת","לאכול","לישון","1"},
+        {"זמן ופגישות","دابا","דַאבַּא","עכשיו","מילה מרכזית בדיבור המרוקאי. היא נשמעת בשיחות רבות ומשמעותה עכשיו.","غدا","עְ'דַא","מחר.","מה פירוש דַאבַּא?","אתמול","עכשיו","מחר","2"},
+        {"משפחה ואנשים","خويا","ח׳וּיַא","אחי / ידידי","פנייה ידידותית לגבר. במרוקאית משתמשים בה גם בין חברים, לא רק לאח ביולוגי.","ختي","ח׳ְתִי","אחותי / ידידתי.","למי פונים במילה ח׳וּיַא?","לחבר או אח","למוכר","לנהג בלבד","1"},
+        {"פעלים יומיומיים","كنمشي","כְּנְמְשִי","אני הולך","במרוקאית התחילית כְּנְ מציינת פעולה בהווה בגוף ראשון יחיד.","كنقرا","כְּנְקְרַא","אני קורא / לומד.","מה פירוש כְּנְמְשִי?","אני הולך","אני אוכל","אני שותה","1"},
+        {"תוכניות לעתיד","غادي نمشي","עַ'אדִי נְמְשִי","אני הולך / מתכוון ללכת","עַ'אדִי לפני פועל מציין עתיד או כוונה. זו תבנית נפוצה מאוד במרוקאית.","غادي نتعلم","עַ'אדִי نְתְעַלְּם","אני עומד ללמוד.","מה מסמן עַ'אדִי?","עבר","עתיד או כוונה","שלילה","2"},
+        {"שיחה קצרה והבנה","فين غادي؟","פִין עַ'אדִי?","לאן אתה הולך?","פִין שואלת איפה או לאן, ועַ'אדִי מתאר הליכה או כוונה. הקשיבו לצירוף כולו ולא רק למילה אחת.","غادي للسوق","עַ'אדִי לְסּוּק","אני הולך לשוק.","מה שואלת השאלה פִין עַ'אדִי?","לאן אתה הולך?","מה אכלת?","מה השעה?","1"}
+    };
+
+    private final String[][] moroccanPlacement={
+        {"سلام","שלום","תודה","להתראות","1"},
+        {"لاباس؟","הכול בסדר?","כמה זה עולה?","איפה אתה?","1"},
+        {"شكرا","בבקשה","תודה","סליחה","2"},
+        {"سميتي…","קוראים לי…","אני רוצה…","אני הולך…","1"},
+        {"شنو سميتك؟","איפה אתה גר?","איך קוראים לך?","מה השעה?","2"},
+        {"بشحال؟","כמה זה עולה?","איפה?","מתי?","1"},
+        {"بغيت أتاي","אני רוצה תה","אני רוצה מים","אני רוצה ללכת","1"},
+        {"غادي نمشي","הלכתי אתמול","אני מתכוון ללכת","אני יושב עכשיו","2"}
+    };
+    private final String[] englishPlacementPron={"הֶלוֹ","תֶ'נְק יוּ","מַיי נֵיים אִיז","אַיי אֶם הַפִּי","וֶור אַר יוּ פְרוֹם?","אַיי ווּד לַייק סַם ווֹטֶר","אַיי וֶנְט יֶסְטֶרְדֵיי","אִף אַיי הַד נוֹון, אַיי ווּד הֶב קוֹלְד"};
+    private final String[] arabicPlacementPron={"מַרְחַבַּן","שׁוּכְּרַן","אִסְמִי","אַנַא טַאלִבּ","מִן אַיְנַ אַנְתַ?","אוּרִידוּ מַאאַן","דַ'הַבְּתוּ אַמְס","לַוּ כֻּנְתוּ אַעְלַמוּ לַאתַּצַלְתוּ"};
+    private final String[] moroccanPlacementPron={"סְלַאם","לַאבַּאס?","שׁוּכְּרַן","סְמִיתִי","שְׁנוּ סְמִיתְכּ?","בְּשְחַאל?","בְּעִית אַתַאי","עַ'אדִי נְמְשִי"};
+
+    private String[] placementPronunciations(){
+        if(course.equals("ma"))return moroccanPlacementPron;
+        return isArabic()?arabicPlacementPron:englishPlacementPron;
+    }
+    private String lessonQuestion(){
+        String[][] q=isArabic()?new String[][]{
+            {"איזו אות פותחת את האלף־בית הערבי?","מה פירוש הביטוי שנלמד?","איזו מילה פירושה תודה?","מה פירוש המילה שנשמעה?","איך שואלים איך קוראים לך?","מה פירוש בקשת ההזמנה?","מה פירוש הביטוי כל יום?","מה פירוש הפועל שנשמע?","מה שואלת המילה הראשונה?","מה פירוש הפועל?","איזו מילה פירושה היא?","איזו מילה פותחת שאלת כן או לא?","מה פירוש המילה אני רוצה?","מה פירוש המילה ימין?","איזו מילה מסמנת עתיד?","איפה דוד גר לפי הקטע?"
+        }:course.equals("ma")?new String[]{
+            "מה פירוש הברכה שנלמדה?","איך שואלים גבר מה שלומו?","מה פירוש המילה שנלמדה?","איך אומרים קוראים לי?","מה פירוש השאלה?","מתי משתמשים במילה שנלמדה?","מה פירוש הביטוי?","איך שואלים כמה זה עולה?","מה פירוש המילה?","מה פירוש מילת השאלה?","מה פירוש הביטוי?","מה פירוש המילה דַאבַּא?","למי פונים במילה ח׳וּיַא?","מה פירוש הפועל?","מה מסמן הביטוי עַ'אדִי?","מה שואלת השאלה פִין עַ'אדִי?"
+        }:new String[]{
+            "איזו אות פותחת את האלפבית האנגלי?","מה פירוש הביטוי שנלמד?","איזו מילה פירושה תודה?","איך אומרים אני במשפט שנלמד?","איך שואלים איך קוראים לך?","איך מבקשים קפה בנימוס?","מה פירוש הביטוי כל יום?","מה פירוש הביטוי שנשמע?","מה שואלת השאלה?","מה פירוש המילה יוּז'וּאַלִי?","מה פירוש המשפט?","באיזו מילה מתחילה השאלה?","איזו בקשה מנומסת?","מה פירוש ההוראה?","איזה משפט מתאר תוכנית לעתיד?","איפה דוד גר לפי הקטע?"
+        };
+        return q[Math.min(lessonIndex,q.length-1)];
+    }
+    private String[] lessonChoices(){
+        if(course.equals("ma"))return new String[][]{
+            {"שלום","תודה","להתראות"},{"כִּידַאיֶר?","שְׁנוּ סְמִיתְכּ?","בְּשְחַאל?"},{"בבקשה","תודה","סליחה"},{"סְמִיתִי…","כִּידַאיֶר?","שְׁנוּ הַדַּא?"},{"איפה אתה גר?","איך קוראים לך?","מה השעה?"},{"כשמסכימים","כשנפרדים","כשמבקשים מים"},{"אני רוצה תה","אני שותה מים","תביא חשבון"},{"פִין?","בְּשְחַאל?","שְׁנוּ?"},{"טעים","יקר","רחוק"},{"מתי?","איפה?","למה?"},{"ללכת","לאכול","לישון"},{"אתמול","עכשיו","מחר"},{"לחבר או אח","למוכר","לנהג בלבד"},{"אני הולך","אני אוכל","אני שותה"},{"עבר","עתיד או כוונה","שלילה"},{"לאן אתה הולך?","מה אכלת?","מה השעה?"}
+        }[lessonIndex];
+        if(isArabic())return new String[][]{
+            {"אַלִף","בַּא","תַא"},{"שמי","בית","מים"},{"מרחבא","שוכרן","מאא'"} ,{"אתה","אני","הוא"},{"איפה הבית?","איך קוראים לך?","מה השעה?"},{"אני רוצה","אני הולך","אני יודע"},{"מחר","כל יום","אתמול"},{"אני הולך","הלכתי","אני אלך"},{"מה השעה?","מה שמך?","איפה הבית?"},{"אני כותב","אני לומד","אני הולך"},{"הוא","הם","היא"},{"מִן","הַל","אַיְן"},{"אני רוצה","אני רואה","אני שומע"},{"שמאלה","ימינה","קדימה"},{"אתמול","בעתיד","היום"},{"בלונדון","בחיפה","בירושלים"}
+        }[lessonIndex];
+        return new String[][]{
+            {"אֵיי","בִּי","סִי"},{"אני רעב","קוראים לי","להתראות"},{"בבקשה","תודה","סליחה"},{"אַם","אִיז","אָר"},{"בן כמה אתה?","איך קוראים לך?","מאיפה אתה?"},{"אני קפה","אני רוצה קפה, בבקשה","איפה הקפה?"},{"כל יום","מחר","אתמול"},{"אני הולך","הלכתי","אני אלך"},{"מה השעה?","מה היום?","איפה אתה?"},{"לעולם לא","בדרך כלל","לעיתים רחוקות"},{"הוא עובד","הוא עובד כל יום","הוא עובד עכשיו"},{"דוּ","אִיז","אָר"},{"תביא תפריט","אפשר לקבל את התפריט בבקשה?","איפה התפריט?"},{"פנה שמאלה","לך אחורה","עצור כאן"},{"הלכתי אתמול","אני עומד ללמוד מחר","אני לומד כל יום"},{"בחיפה","בלונדון","בבנק"}
+        }[lessonIndex];
+    }
+    private String lessonExplanation(){
+        if(course.equals("ma"))return new String[]{
+            "זו ברכת שלום קצרה ונפוצה בדיבור המרוקאי.",
+            "במרוקאית יש צורות פנייה שונות. כאן למדנו שאלה נפוצה לגבר.",
+            "המילה משמשת להבעת תודה. אפשר להוסיף אחריה ביטוי שמשמעותו הרבה מאוד.",
+            "כך מציגים את השם בשיחה טבעית.",
+            "מילת השאלה בתחילת המשפט עוזרת לזהות שמבקשים שם.",
+            "זו מילת הסכמה חשובה שתשמעו בשיחות יומיומיות.",
+            "כך מבקשים תה. אפשר להוסיף בסוף מילת נימוס.",
+            "זו הדרך הנפוצה לשאול מחיר בשוק או בחנות.",
+            "מילה קצרה לתיאור אוכל שטעים לנו.",
+            "מילת שאלה בסיסית למציאת מקום.",
+            "מחברים את הרצון עם הפועל ללכת כדי לבקש להגיע למקום.",
+            "מילה שימושית מאוד שמשמעותה עכשיו.",
+            "פנייה חברית וחמה לאח או לידיד.",
+            "התחילית מלמדת שמדובר בפעולה בהווה בגוף ראשון.",
+            "המילה הראשונה מסמנת כוונה או פעולה בעתיד.",
+            "שילוב של מילת שאלה עם פועל עוזר להבין לאן אדם מתכוון ללכת."
+        }[lessonIndex];
+        return isArabic()?"לומדים את הצליל, את המשמעות ואת הדרך שבה הביטוי משתלב במשפט. חזרו עליו בקול ונסו לזהות אותו גם כששומעים אותו בשיחה.":"לומדים את הצליל, את המשמעות ואת הדרך שבה הביטוי משתלב במשפט. חזרו עליו בקול ונסו לזהות אותו גם כששומעים אותו בשיחה.";
+    }
+
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         prefs=getSharedPreferences("language_academy",MODE_PRIVATE);
@@ -109,11 +189,12 @@ public class MainActivity extends Activity {
             tab.setOnClickListener(v->{screen=it[2];updateNav();if(screen.equals("home"))showHome();else if(screen.equals("lessons"))showLessons();else if(screen.equals("review"))showReview();else showProgress();});
             nav.addView(tab,new LinearLayout.LayoutParams(0,-1,1));}
     }
-    private boolean isArabic(){return course.equals("ar");}
-    private String language(){return isArabic()?"ערבית":"אנגלית";}
-    private String courseKey(){return isArabic()?"ar":"en";}
-    private String[][] lessons(){return isArabic()?arabicLessons:englishLessons;}
-    private String[][] placement(){return isArabic()?arPlacement:enPlacement;}
+    private boolean isArabic(){return !course.equals("en");}
+    private boolean isMoroccan(){return course.equals("ma");}
+    private String language(){return course.equals("ma")?"ערבית מרוקאית":(isArabic()?"ערבית":"אנגלית");}
+    private String courseKey(){return course;}
+    private String[][] lessons(){return course.equals("ma")?moroccanLessons:(isArabic()?arabicLessons:englishLessons);}
+    private String[][] placement(){return course.equals("ma")?moroccanPlacement:(isArabic()?arPlacement:enPlacement);}
     private int completed(){return prefs.getInt(courseKey()+"_completed",0);}
     private void base(String title,String sub){
         content.removeAllViews();LinearLayout head=new LinearLayout(this);head.setOrientation(1);head.setPadding(dp(20),dp(20),dp(20),dp(17));head.setBackground(bg(PAPER,0,0,18,18));
@@ -127,15 +208,16 @@ public class MainActivity extends Activity {
         page.addView(txt("לומדים שפה. בונים ביטחון.",27,true,INK));
         page.addView(txt("תוכנית לימוד אישית, מהצליל הראשון ועד שיחה עצמאית.",15,false,MUTED),margin(-1,-2,0,10,0,22));
         page.addView(txt("באיזו שפה תרצו להתחיל?",18,true,INK),margin(-1,-2,0,0,0,12));
-        addCourseCard(page,"EN","אנגלית","English","מסלול מדורג מהאותיות והמילים הראשונות ועד שיחה שוטפת.","en");
-        addCourseCard(page,"ع","ערבית","العربية","מסלול מדורג מהצלילים והאותיות ועד קריאה ושיחה.","ar");
+        addCourseCard(page,"EN","אנגלית","","מסלול מדורג מהצלילים והמילים הראשונות ועד שיחה שוטפת.","en");
+        addCourseCard(page,"ع","ערבית ספרותית","","מסלול מדורג מהצלילים והאותיות ועד קריאה ושיחה.","ar");
+        addCourseCard(page,"م","ערבית מרוקאית","","מרוקאית מדוברת מהמפגש הראשון ועד שיחות בשוק, בבית ובדרך.","ma");
         page.addView(txt("אפשר ללמוד את שתי השפות. ההתקדמות בכל מסלול נשמרת בנפרד.",12,false,MUTED),margin(-1,-2,0,18,0,0));
         content.addView(page,margin(-1,-2,16,30,16,20));
         teacherNote();
     }
     private void addCourseCard(LinearLayout parent,String symbol,String title,String nativeName,String desc,String code){
         LinearLayout c=card();c.setOrientation(1);TextView mark=txt(symbol,25,true,RUST);c.addView(mark);
-        c.addView(txt(title+"  ·  "+nativeName,20,true,INK),margin(-1,-2,0,5,0,0));
+        c.addView(txt(title,20,true,INK),margin(-1,-2,0,5,0,0));
         c.addView(txt(desc,13,false,MUTED),margin(-1,-2,0,3,0,10));
         c.addView(action("בחירת מסלול "+title,GREEN,()->{course=code;prefs.edit().putString("active_course",course).apply();if(prefs.getBoolean("course_"+course+"_started",false))showHome();else showPlacementIntro();}));
         parent.addView(c,margin(-1,-2,0,8,0,10));
@@ -157,7 +239,7 @@ public class MainActivity extends Activity {
         ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(8);bar.setProgress(placementIndex+1);top.addView(bar,new LinearLayout.LayoutParams(-1,dp(7)));
         content.addView(top,margin(-1,-2,16,18,16,12));
         LinearLayout panel=card();panel.addView(txt("הקשיבו ובחרו את הפירוש הנכון:",16,true,INK));
-        TextView target=txt(q[0],isArabic()?27:23,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);target.setPadding(0,dp(18),0,dp(10));panel.addView(target);
+        TextView target=txt(placementPronunciations()[placementIndex],23,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);target.setPadding(0,dp(18),0,dp(10));panel.addView(target);
         panel.addView(action("▶  השמעת המשפט",RUST,()->speak(q[0])),margin(-1,dp(48),0,0,0,16));
         String[] opts={q[1],q[2],q[3]};
         for(int i=0;i<3;i++){final int choice=i+1;Button b=button(opts[i],0xFFF0EDE4);b.setTextColor(INK);panel.addView(b,margin(-1,dp(55),0,7,0,0));b.setOnClickListener(v->{if(choice==Integer.parseInt(q[4]))placementScore++;placementIndex++;if(placementIndex<8)showPlacementQuestion();else showPlacementResult();});}
@@ -201,14 +283,14 @@ public class MainActivity extends Activity {
     private void showLesson(){
         screen="lesson";updateNav();String[] l=lessons()[lessonIndex];base("שיעור "+(lessonIndex+1)+" · "+l[0],"לומדים, מקשיבים ומתרגלים עם "+teacher+".");
         LinearLayout p=card();p.addView(txt("המילה או הביטוי",12,true,GREEN));
-        TextView target=txt(l[1],isArabic()?30:26,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);target.setPadding(0,dp(12),0,dp(8));p.addView(target);
+        TextView target=txt(l[2],27,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);target.setPadding(0,dp(12),0,dp(8));p.addView(target);
         TextView pron=txt("הגייה: "+l[2],16,true,RUST);pron.setGravity(Gravity.CENTER);p.addView(pron);
         TextView meaning=txt("פירוש: "+l[3],17,true,INK);meaning.setGravity(Gravity.CENTER);meaning.setPadding(0,dp(8),0,dp(10));p.addView(meaning);
         p.addView(action("▶  האזנה להגייה",GREEN,()->speak(l[1])),margin(-1,dp(48),0,4,0,12));
-        p.addView(txt("ההסבר של "+teacher,16,true,GREEN));p.addView(txt(l[4],15,false,INK),margin(-1,-2,0,6,0,12));
-        p.addView(txt("דוגמה בשימוש",13,true,RUST));TextView ex=txt(l[5],isArabic()?24:20,true,INK);ex.setGravity(Gravity.CENTER);ex.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);p.addView(ex,margin(-1,-2,0,8,0,0));
-        TextView exPron=txt(l[6],14,false,MUTED);exPron.setGravity(Gravity.CENTER);p.addView(exPron);
-        TextView exMeaning=txt(l[7],15,true,INK);exMeaning.setGravity(Gravity.CENTER);p.addView(exMeaning);
+        p.addView(txt("ההסבר של "+teacher,16,true,GREEN));p.addView(txt(lessonExplanation(),15,false,INK),margin(-1,-2,0,6,0,12));
+        p.addView(txt("דוגמה בשימוש",13,true,RUST));TextView ex=txt(l[6],22,true,INK);ex.setGravity(Gravity.CENTER);ex.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);p.addView(ex,margin(-1,-2,0,8,0,0));
+        TextView exPron=txt("הגייה בעברית מנוקדת",12,false,MUTED);exPron.setGravity(Gravity.CENTER);p.addView(exPron);
+        TextView exMeaning=txt("המשמעות: "+l[7],15,true,INK);exMeaning.setGravity(Gravity.CENTER);p.addView(exMeaning);
         p.addView(action("▶  השמעת הדוגמה",RUST,()->speak(l[5])),margin(-1,dp(46),0,8,0,0));
         content.addView(p,margin(-1,-2,16,0,16,12));
         LinearLayout teacherBox=card();teacherBox.addView(txt(teacher+" מסביר",16,true,GREEN));teacherBox.addView(txt("קחו רגע להקשיב ולחזור בקול. אין צורך למהר. אחרי שתהיו מוכנים, עברו לתרגול קצר כדי לוודא שהרעיון ברור.",14,false,MUTED));content.addView(teacherBox,margin(-1,-2,16,0,16,12));
@@ -216,8 +298,8 @@ public class MainActivity extends Activity {
     }
     private void showLessonExercise(){
         screen="exercise";updateNav();String[] l=lessons()[lessonIndex];base("בדיקת הבנה","שאלה אחת קצרה על מה שלמדנו.");
-        LinearLayout p=card();p.addView(txt(l[8],18,true,INK),margin(-1,-2,0,0,0,16));
-        String[] opts={l[9],l[10],l[11]};for(int i=0;i<3;i++){final int n=i+1;Button b=button(opts[i],0xFFF0EDE4);b.setTextColor(INK);p.addView(b,margin(-1,dp(54),0,7,0,0));b.setOnClickListener(v->{if(n==Integer.parseInt(l[12])){Toast.makeText(this,"נכון מאוד! "+teacher+" גאה בהתקדמות שלך.",Toast.LENGTH_SHORT).show();int next=Math.max(completed(),lessonIndex+1);prefs.edit().putInt(courseKey()+"_completed",next).apply();showLessonDone(true);}else{new android.app.AlertDialog.Builder(this).setTitle("כמעט!").setMessage("לא נורא. חזרו להסבר של "+teacher+" ונסו שוב.").setPositiveButton("לנסות שוב",(d,w)->showLessonExercise()).setNegativeButton("לחזור להסבר",(d,w)->showLesson()).show();}});}
+        LinearLayout p=card();p.addView(txt(lessonQuestion(),18,true,INK),margin(-1,-2,0,0,0,16));
+        String[] opts=lessonChoices();for(int i=0;i<3;i++){final int n=i+1;Button b=button(opts[i],0xFFF0EDE4);b.setTextColor(INK);p.addView(b,margin(-1,dp(54),0,7,0,0));b.setOnClickListener(v->{if(n==Integer.parseInt(l[12])){Toast.makeText(this,"נכון מאוד! "+teacher+" גאה בהתקדמות שלך.",Toast.LENGTH_SHORT).show();int next=Math.max(completed(),lessonIndex+1);prefs.edit().putInt(courseKey()+"_completed",next).apply();showLessonDone(true);}else{new android.app.AlertDialog.Builder(this).setTitle("כמעט!").setMessage("לא נורא. חזרו להסבר של "+teacher+" ונסו שוב.").setPositiveButton("לנסות שוב",(d,w)->showLessonExercise()).setNegativeButton("לחזור להסבר",(d,w)->showLesson()).show();}});}
         content.addView(p,margin(-1,-2,16,10,16,14));
     }
     private void showLessonDone(boolean ok){
@@ -229,7 +311,7 @@ public class MainActivity extends Activity {
     private void showReview(){
         screen="review";updateNav();base("חזרה וחיזוק","חוזרים על מה שכבר למדת כדי לזכור לאורך זמן.");
         if(completed()==0){LinearLayout c=card();c.addView(txt("עדיין אין שיעורים שהושלמו",18,true,INK));c.addView(txt("אחרי השיעור הראשון יופיעו כאן תרגילי חזרה.",14,false,MUTED));c.addView(action("לשיעור הראשון",GREEN,()->{lessonIndex=0;showLesson();}));content.addView(c,margin(-1,-2,16,0,16,12));return;}
-        for(int i=0;i<Math.min(completed(),lessons().length);i++){final int n=i;String[] l=lessons()[i];LinearLayout c=card();c.addView(txt(l[0],17,true,INK));c.addView(txt(l[1]+"  ·  "+l[3],14,false,MUTED),margin(-1,-2,0,5,0,0));c.addView(action("האזנה ותרגול מחדש",GREEN,()->{lessonIndex=n;showLesson();}));content.addView(c,margin(-1,-2,16,0,16,9));}
+        for(int i=0;i<Math.min(completed(),lessons().length);i++){final int n=i;String[] l=lessons()[i];LinearLayout c=card();c.addView(txt(l[0],17,true,INK));c.addView(txt(l[2]+"  ·  "+l[3],14,false,MUTED),margin(-1,-2,0,5,0,0));c.addView(action("האזנה ותרגול מחדש",GREEN,()->{lessonIndex=n;showLesson();}));content.addView(c,margin(-1,-2,16,0,16,9));}
     }
     private void showProgress(){
         screen="progress";updateNav();base("ההתקדמות שלי","כל הנתונים נשמרים בנפרד לכל שפה.");
@@ -241,7 +323,7 @@ public class MainActivity extends Activity {
 
     private void speak(String text){
         if(tts==null||!ttsReady){Toast.makeText(this,"מנוע ההקראה עדיין נטען. נסו שוב בעוד רגע.",Toast.LENGTH_SHORT).show();return;}
-        Locale loc=isArabic()?new Locale("ar"):Locale.US;int result=tts.setLanguage(loc);
+        Locale loc=course.equals("ma")?new Locale("ar","MA"):(isArabic()?new Locale("ar"):Locale.US);int result=tts.setLanguage(loc);
         if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){Toast.makeText(this,"לא מותקן במכשיר קול מתאים לשפה. אפשר להתקין קול דרך הגדרות המכשיר.",Toast.LENGTH_LONG).show();return;}
         tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lesson");
     }
