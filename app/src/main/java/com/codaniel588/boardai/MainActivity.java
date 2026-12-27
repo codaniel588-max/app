@@ -335,7 +335,7 @@ public class MainActivity extends Activity {
             if(done>=total)showLessons();else{lessonIndex=done;showLesson();}
         }));
         content.addView(hero,margin(-1,-2,16,0,16,14));
-        section("מפת הדרך · ארבע תחנות לימוד");
+        section("מפת הדרך · שבע תחנות התקדמות");
         addCurriculumModules();
         teacherNote();
     }
@@ -601,11 +601,13 @@ public class MainActivity extends Activity {
         LinearLayout p=card();p.addView(txt(language(),20,true,GREEN));
         p.addView(txt("רמת פתיחה: "+prefs.getString(courseKey()+"_level","מתחילים מאפס"),14,true,INK),margin(-1,-2,0,8,0,0));
         p.addView(txt("תרגולי שיחה שהושלמו: "+prefs.getInt(courseKey()+"_conversation_completed",0),13,true,GREEN),margin(-1,-2,0,6,0,0));
+        p.addView(txt("תרגולי שיחה שהושלמו: "+prefs.getInt(courseKey()+"_conversation_completed",0),13,true,GREEN),margin(-1,-2,0,6,0,0));
         p.addView(txt(done>=total?"כל 16 השיעורים הושלמו":"התחנה הנוכחית: "+moduleName(currentModule),14,true,GREEN),margin(-1,-2,0,4,0,0));
         p.addView(txt("שיעורים שהושלמו: "+done+" מתוך "+total,13,false,MUTED),margin(-1,-2,0,5,0,0));
         ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(total);bar.setProgress(done);p.addView(bar,new LinearLayout.LayoutParams(-1,dp(8)));
         p.addView(txt("ציון מבחן ההתאמה: "+prefs.getInt(courseKey()+"_placement",0)+" מתוך 8",13,false,MUTED),margin(-1,-2,0,10,0,0));
         p.addView(action("לחזור על מבחן ההתאמה",RUST,()->{placementIndex=0;placementScore=0;showPlacementIntro();}),margin(-1,dp(48),0,10,0,0));
+        p.addView(action("תרגול שיחה מול המערכת",GREEN,()->showConversation()),margin(-1,dp(48),0,7,0,0));
         p.addView(action("תרגול שיחה מול המערכת",GREEN,()->showConversation()),margin(-1,dp(48),0,7,0,0));
         content.addView(p,margin(-1,-2,16,0,16,12));
         for(int m=0;m<7;m++){
