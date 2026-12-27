@@ -2,7 +2,6 @@ package com.codaniel588.boardai;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -10,266 +9,234 @@ import android.graphics.drawable.GradientDrawable;
 import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.View;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    private static final int BG=0xFFF5F7FC, INK=0xFF17233B, MUTED=0xFF718096, PURPLE=0xFF5B55E7, TEAL=0xFF18A999, WHITE=0xFFFFFFFF;
-    private LinearLayout root, content, nav;
+    private static final int BG=0xFFF4F1E9, PAPER=0xFFFFFEFA, INK=0xFF26332F, MUTED=0xFF777C72, GREEN=0xFF526B58, RUST=0xFFB66A4B, LINE=0xFFE3DED2;
+    private LinearLayout root,content,nav;
+    private SharedPreferences prefs;
     private TextToSpeech tts;
     private boolean ttsReady=false;
-    private String screen="home";
-    private int quizIndex=0, quizScore=0, learned=0, placementIndex=0, placementScore=0;
-    private EditText chatInput;
-    private LinearLayout chatMessages;
-    private String scenario="היכרות";
-    private int scenarioStep=0;
+    private String course="en",screen="choose";
+    private int placementIndex=0,placementScore=0,lessonIndex=0,exerciseIndex=0;
+    private boolean placementAudio=false;
+    private String teacher="נועם";
+    private TextView lessonStatus;
 
-    public MainActivity(){}
-    private static SharedPreferences prefsHolder;
+    private final String[][] englishLessons={
+        {"שלום והיכרות","Hello","הֶלוֹ","שלום","Hello היא ברכת שלום. אומרים אותה כשפוגשים אדם. אפשר גם לומר Hi בשיחה לא רשמית.","My name is David.","מַיי נֵיים אִיז דֵיוִיד","קוראים לי דוד.","איך אומרים באנגלית: שלום?","שלום","תודה","בבקשה","1"},
+        {"להציג את עצמך","My name is…","מַיי נֵיים אִיז","קוראים לי…","אחרי My name is אומרים את השם. שימו לב: My פירושו שלי, name פירושו שם.","I am from Israel.","אַיי אֶם פְרוֹם יִזְרִיאֵל","אני מישראל.","מה פירוש My name is?","אני רעב","קוראים לי","להתראות","2"},
+        {"מילים חשובות","Please / Thank you","פּלִיז / תֶ'נְק יוּ","בבקשה / תודה","Please מוסיף נימוס לבקשה. Thank you היא דרך מנומסת להודות.","Water, please. Thank you!","ווֹטֶר, פּלִיז. תֶ'נְק יוּ","מים, בבקשה. תודה!","איזו מילה פירושה תודה?","Please","Thank you","Sorry","2"},
+        {"משפט פשוט","I am…","אַיי אֶם","אני…","באנגלית I פירושו אני ו-am היא צורת הפועל להיות שמתאימה ל-I.","I am happy.","אַיי אֶם הַפִּי","אני שמח.","איך משלימים: I ___ happy?","am","is","are","1"},
+        {"שאלות קצרות","What is your name?","וָאט אִיז יוֹר נֵיים","איך קוראים לך?","What is שואל מה. Your פירושו שלך. אפשר לענות: My name is…","Where are you from?","וֶור אַר יוּ פְרוֹם","מאיפה אתה?","מה פירוש What is your name?","בן כמה אתה?","איך קוראים לך?","מאיפה אתה?","2"},
+        {"בבית קפה","I would like…","אַיי ווּד לַייק","אני רוצה… בנימוס","I would like היא דרך מנומסת להזמין. בסוף מוסיפים את הדבר שרוצים ואת please.","I would like a coffee, please.","אַיי ווּד לַייק אֶ קוֹפִי, פּלִיז","אני רוצה קפה, בבקשה.","איך מבקשים קפה בנימוס?","I am coffee","I would like a coffee, please","Coffee where?","2"},
+        {"זמן ושגרה","Every day","אֶבְרִי דֵיי","כל יום","Every day מתאר פעולה שחוזרת מדי יום. בדרך כלל מציבים אותו בסוף המשפט.","I study every day.","אַיי סְטַאדִי אֶבְרִי דֵיי","אני לומד כל יום.","מה פירוש Every day?","כל יום","מחר","אתמול","1"},
+        {"עבר פשוט","I went","אַיי וֶונְט","הלכתי","Went היא צורת העבר של go. באנגלית יש פעלים שמשתנים בעבר ולא מקבלים רק ed.","I went to the store.","אַיי וֶונְט טוּ דֶה סְטוֹר","הלכתי לחנות.","מה פירוש I went?","אני הולך","הלכתי","אני אלך","2"}
+    };
+    private final String[][] arabicLessons={
+        {"ברכות ושלום","مَرْحَبًا","מַרְחַבַּן","שלום","مَرْحَبًا היא ברכת שלום נפוצה בערבית. אפשר לענות أهلاً وسهلاً – أهلاً وسهلاً.","السَّلَامُ عَلَيْكُم","אַסַּלַאמוּ עַלֵיכּוּם","שלום עליכם.","מה פירוש مَرْحَبًا?","תודה","שלום","בבקשה","2"},
+        {"להציג את עצמך","اِسْمِي…","אִסְמִי","שמי…","اِسْمِي פירושו שמי. אחרי המילה מוסיפים את השם.","اِسْمِي دَاوُد","אִסְמִי דַאוּד","שמי דוד.","מה פירוש اِسْمِي?","שמי","בית","מים","1"},
+        {"מילים חשובות","شُكْرًا / مِنْ فَضْلِكَ","שוּכְּרַן / מִן פַדְלַכּ","תודה / בבקשה","شُكْرًا פירושה תודה. مِنْ فَضْلِكَ היא דרך מנומסת לומר בבקשה.","شُكْرًا جَزِيلًا","שוּכְּרַן גַ'זִילַן","תודה רבה.","איזו מילה פירושה תודה?","مَرْحَبًا","شُكْرًا","مَاء","2"},
+        {"משפט פשוט","أَنَا…","אַנַא","אני…","أَنَا פירושה אני. אפשר לחבר אותה לתיאור או למקצוע.","أَنَا طَالِب","אַנַא טַאלִבּ","אני תלמיד.","מה פירוש أَنَا?","אתה","אני","הוא","2"},
+        {"שאלות קצרות","مَا اِسْمُكَ؟","מַא אִסְמוּכַּ","איך קוראים לך?","مَا اِسْمُكَ؟ היא שאלה לגבר. בשיחה אפשר לענות اِسْمِي… – שמי…","مِنْ أَيْنَ أَنْتَ؟","מִן אַיְנַ אַנְתַ","מאיפה אתה?","מה פירוש مَا اِسْمُكَ؟","איפה הבית?","איך קוראים לך?","מה השעה?","2"},
+        {"בבית קפה","أُرِيدُ…","אוּרִידוּ","אני רוצה…","أُرِيدُ היא צורת אני רוצה. כדי לבקש בנימוס אפשר להוסיף مِنْ فَضْلِكَ.","أُرِيدُ مَاءً مِنْ فَضْلِكَ","אוּרִידוּ מַאאַן מִן פַדְלַכּ","אני רוצה מים בבקשה.","מה פירוש أُرِيدُ?","אני רוצה","אני הולך","אני יודע","1"},
+        {"זמן ושגרה","كُلَّ يَوْم","כּוּלַּ יוֹם","כל יום","كُلَّ يَوْم מתאר פעולה שחוזרת מדי יום. يَوْم פירושו יום.","أَدْرُسُ كُلَّ يَوْم","אַדְרוּסוּ כּוּלַּ יוֹם","אני לומד כל יום.","מה פירוש كُلَّ يَوْم?","מחר","כל יום","אתמול","2"},
+        {"עבר פשוט","ذَهَبْتُ","דַ'הַבְּתוּ","הלכתי","ذَهَبْتُ פירושה הלכתי. בערבית סיומת תּוּ מציינת בגוף ראשון עבר.","ذَهَبْتُ إِلَى السُّوق","דַ'הַבְּתוּ אִלַא אֶסוּק","הלכתי לשוק.","מה פירוש ذَهَبْتُ?","אני הולך","הלכתי","אני אלך","2"}
+    };
+
+    private final String[][] enPlacement={
+        {"Hello","שלום","להתראות","תודה","1"},
+        {"Thank you","בבקשה","תודה","סליחה","2"},
+        {"My name is…","קוראים לי…","אני רוצה…","איפה…?","1"},
+        {"I am happy","אני שמח","אני הולך","אני רעב","1"},
+        {"Where are you from?","מה שמך?","מאיפה אתה?","לאן אתה הולך?","2"},
+        {"I would like some water","אני רוצה מים","יש לי מים","איפה המים?","1"},
+        {"I went yesterday","אלך מחר","אני הולך עכשיו","הלכתי אתמול","3"},
+        {"If I had known, I would have called","אם אדע, אתקשר","אילו ידעתי, הייתי מתקשר","אני יודע שהתקשרת","2"}
+    };
+    private final String[][] arPlacement={
+        {"مَرْحَبًا","שלום","תודה","להתראות","1"},
+        {"شُكْرًا","בבקשה","תודה","סליחה","2"},
+        {"اِسْمِي…","קוראים לי…","אני רוצה…","איפה…?","1"},
+        {"أَنَا طَالِب","אני תלמיד","אני מורה","אני בבית","1"},
+        {"مِنْ أَيْنَ أَنْتَ؟","מה שמך?","מאיפה אתה?","לאן אתה הולך?","2"},
+        {"أُرِيدُ مَاءً","אני רוצה מים","יש לי מים","איפה המים?","1"},
+        {"ذَهَبْتُ أَمْس","אלך מחר","אני הולך עכשיו","הלכתי אתמול","3"},
+        {"لَوْ كُنْتُ أَعْلَمُ لَاتَّصَلْتُ","אם אדע אתקשר","אילו ידעתי הייתי מתקשר","אני יודע שהתקשרת","2"}
+    };
 
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
-        prefsHolder=getSharedPreferences("english_course",MODE_PRIVATE);
-        learned=prefsHolder.getInt("learned",0);
-        getWindow().setStatusBarColor(BG);
-        getWindow().setNavigationBarColor(WHITE);
+        prefs=getSharedPreferences("language_academy",MODE_PRIVATE);
+        course=prefs.getString("active_course","en");
+        getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(PAPER);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-        tts=new TextToSpeech(this,status->{ if(status==TextToSpeech.SUCCESS){ int result=tts.setLanguage(Locale.US); ttsReady=result!=TextToSpeech.LANG_MISSING_DATA && result!=TextToSpeech.LANG_NOT_SUPPORTED; }});
+        tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS)ttsReady=true;});
         buildShell();
-        if(prefsHolder.getBoolean("placement_done",false)) showHome(); else showPlacementIntro();
+        if(prefs.getBoolean("course_"+course+"_started",false))showHome(); else showChoose();
     }
 
     private void buildShell(){
-        root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(BG); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.addView(content,new ScrollView.LayoutParams(-1,-2));
-        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        nav=new LinearLayout(this); nav.setGravity(Gravity.CENTER); nav.setPadding(dp(5),dp(8),dp(5),dp(8)); nav.setBackgroundColor(WHITE);
-        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(66)));
-        setContentView(root);
-        updateNav();
-        nav.setVisibility(prefsHolder.getBoolean("placement_done",false)?View.VISIBLE:View.GONE);
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);
+        content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.addView(content);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+        nav=new LinearLayout(this);nav.setGravity(Gravity.CENTER);nav.setPadding(dp(8),dp(7),dp(8),dp(7));nav.setBackgroundColor(PAPER);root.addView(nav,new LinearLayout.LayoutParams(-1,dp(62)));
+        setContentView(root);updateNav();nav.setVisibility(View.GONE);
     }
-
     private void updateNav(){
         nav.removeAllViews();
-        String[][] items={{"בית","⌂","home"},{"מילים","Aa","words"},{"שיחה","☏","chat"},{"תרגול","✓","practice"},{"התקדמות","↗","progress"}};
-        for(String[] item:items){
-            LinearLayout tab=new LinearLayout(this); tab.setOrientation(LinearLayout.VERTICAL); tab.setGravity(Gravity.CENTER);
-            TextView icon=txt(item[1],20,true,screen.equals(item[2])?PURPLE:MUTED); icon.setGravity(Gravity.CENTER);
-            TextView label=txt(item[0],11,true,screen.equals(item[2])?PURPLE:MUTED); label.setGravity(Gravity.CENTER);
-            tab.addView(icon); tab.addView(label);
-            tab.setOnClickListener(v->{screen=item[2]; updateNav(); if(screen.equals("home"))showHome(); else if(screen.equals("words"))showWords(); else if(screen.equals("chat"))showChat(); else if(screen.equals("practice"))startQuiz(); else showProgress();});
-            nav.addView(tab,new LinearLayout.LayoutParams(0,-1,1));
-        }
+        String[][] items={{"בית","⌂","home"},{"שיעורים","▤","lessons"},{"חזרה","↻","review"},{"התקדמות","◷","progress"}};
+        for(String[] it:items){LinearLayout tab=new LinearLayout(this);tab.setOrientation(1);tab.setGravity(Gravity.CENTER);
+            TextView ic=txt(it[1],20,true,screen.equals(it[2])?GREEN:MUTED);ic.setGravity(Gravity.CENTER);
+            TextView tx=txt(it[0],11,true,screen.equals(it[2])?GREEN:MUTED);tx.setGravity(Gravity.CENTER);tab.addView(ic);tab.addView(tx);
+            tab.setOnClickListener(v->{screen=it[2];updateNav();if(screen.equals("home"))showHome();else if(screen.equals("lessons"))showLessons();else if(screen.equals("review"))showReview();else showProgress();});
+            nav.addView(tab,new LinearLayout.LayoutParams(0,-1,1));}
     }
-
-    private void base(String title,String subtitle){
-        content.removeAllViews();
-        LinearLayout head=new LinearLayout(this); head.setOrientation(LinearLayout.VERTICAL); head.setPadding(dp(20),dp(22),dp(20),dp(18)); head.setBackground(bgDrawable(WHITE,0,0,22,22));
-        TextView brand=txt("ENGLISH • אנגלית בכיף",11,true,PURPLE); head.addView(brand);
-        TextView h=txt(title,27,true,INK); h.setPadding(0,dp(7),0,0); head.addView(h);
-        TextView sub=txt(subtitle,14,false,MUTED); sub.setPadding(0,dp(5),0,0); head.addView(sub);
+    private boolean isArabic(){return course.equals("ar");}
+    private String language(){return isArabic()?"ערבית":"אנגלית";}
+    private String courseKey(){return isArabic()?"ar":"en";}
+    private String[][] lessons(){return isArabic()?arabicLessons:englishLessons;}
+    private String[][] placement(){return isArabic()?arPlacement:enPlacement;}
+    private int completed(){return prefs.getInt(courseKey()+"_completed",0);}
+    private void base(String title,String sub){
+        content.removeAllViews();LinearLayout head=new LinearLayout(this);head.setOrientation(1);head.setPadding(dp(20),dp(20),dp(20),dp(17));head.setBackground(bg(PAPER,0,0,18,18));
+        head.addView(txt("בית הספר לשפות  /  "+language(),11,true,GREEN));
+        head.addView(txt(title,26,true,INK),margin(-1,-2,0,7,0,0));head.addView(txt(sub,14,false,MUTED),margin(-1,-2,0,4,0,0));
         content.addView(head,margin(-1,-2,0,0,0,14));
     }
-
-
-    private final String[][] placementQuestions={
-        {"Choose the correct translation: Hello","שלום","להתראות","בבקשה","1"},
-        {"Complete: I ___ a student.","am","is","are","1"},
-        {"What is the meaning of \"usually\"?","לעיתים רחוקות","בדרך כלל","אף פעם","2"},
-        {"Choose the correct sentence.","She go to work.","She going to work.","She goes to work.","3"},
-        {"Complete: I have lived here ___ 2020.","for","since","during","2"},
-        {"What does \"although\" express?","ניגוד","סיבה","תוצאה","1"},
-        {"Choose the best response: \"Would you mind opening the window?\"","Not at all.","Yes, I would mind it.","I don't know window.","1"},
-        {"Complete: If I had known, I ___ you.","will call","would have called","called","2"}
-    };
+    private void showChoose(){
+        screen="choose";nav.setVisibility(View.GONE);content.removeAllViews();
+        LinearLayout page=card();page.setPadding(dp(22),dp(25),dp(22),dp(25));
+        page.addView(txt("לומדים שפה. בונים ביטחון.",27,true,INK));
+        page.addView(txt("תוכנית לימוד אישית, מהצליל הראשון ועד שיחה עצמאית.",15,false,MUTED),margin(-1,-2,0,10,0,22));
+        page.addView(txt("באיזו שפה תרצו להתחיל?",18,true,INK),margin(-1,-2,0,0,0,12));
+        addCourseCard(page,"EN","אנגלית","English","מסלול מדורג מהאותיות והמילים הראשונות ועד שיחה שוטפת.","en");
+        addCourseCard(page,"ع","ערבית","العربية","מסלול מדורג מהצלילים והאותיות ועד קריאה ושיחה.","ar");
+        page.addView(txt("אפשר ללמוד את שתי השפות. ההתקדמות בכל מסלול נשמרת בנפרד.",12,false,MUTED),margin(-1,-2,0,18,0,0));
+        content.addView(page,margin(-1,-2,16,30,16,20));
+        teacherNote();
+    }
+    private void addCourseCard(LinearLayout parent,String symbol,String title,String nativeName,String desc,String code){
+        LinearLayout c=card();c.setOrientation(1);TextView mark=txt(symbol,25,true,RUST);c.addView(mark);
+        c.addView(txt(title+"  ·  "+nativeName,20,true,INK),margin(-1,-2,0,5,0,0));
+        c.addView(txt(desc,13,false,MUTED),margin(-1,-2,0,3,0,10));
+        c.addView(action("בחירת מסלול "+title,GREEN,()->{course=code;prefs.edit().putString("active_course",course).apply();if(prefs.getBoolean("course_"+course+"_started",false))showHome();else showPlacementIntro();}));
+        parent.addView(c,margin(-1,-2,0,8,0,10));
+    }
+    private void teacherNote(){LinearLayout c=card();c.addView(txt("המורה הווירטואלי: "+teacher,16,true,GREEN));c.addView(txt("נועם מסביר בעברית, משמיע דוגמאות, מתרגל איתך ומציע תיקון והכוונה. השיעורים פועלים ללא חיבור לרשת.",13,false,MUTED));content.addView(c,margin(-1,-2,16,0,16,20));}
 
     private void showPlacementIntro(){
-        screen="placement"; nav.setVisibility(View.GONE); content.removeAllViews();
-        LinearLayout page=card(); page.setPadding(dp(22),dp(26),dp(22),dp(24));
-        TextView mark=txt("ENGLISH • מבחן התאמה",12,true,PURPLE); page.addView(mark);
-        page.addView(txt("בואו נמצא את הרמה שלך",27,true,INK),margin(-1,-2,0,12,0,0));
-        page.addView(txt("לפני שמתחילים, נבדוק בקצרה מה כבר מוכר לך באנגלית. לפי התוצאה נבנה לך מסלול לימוד מתאים.",16,false,MUTED),margin(-1,-2,0,6,0,18));
-        page.addView(txt("• 8 שאלות קצרות\n• רמת קושי שעולה בהדרגה\n• אין ציון עובר או נכשל\n• אפשר לחזור על המבחן בכל עת",15,false,INK),margin(-1,-2,0,0,0,20));
-        page.addView(action("מתחילים במבחן",PURPLE,()->{placementIndex=0;placementScore=0;showPlacementQuestion();}));
-        content.addView(page,margin(-1,-2,16,32,16,16));
-        TextView offline=txt("המבחן פועל ללא אינטרנט ונשמר רק במכשיר.",12,false,MUTED);offline.setGravity(Gravity.CENTER);content.addView(offline);
+        screen="placementIntro";nav.setVisibility(View.GONE);content.removeAllViews();LinearLayout p=card();p.setPadding(dp(22),dp(25),dp(22),dp(25));
+        p.addView(txt("מסלול "+language(),12,true,GREEN));
+        p.addView(txt("נמצא את נקודת ההתחלה שלך",25,true,INK),margin(-1,-2,0,10,0,0));
+        p.addView(txt("המבחן בעברית. אין צורך לדעת לקרוא "+language()+" כדי להתחיל. בכל שאלה אפשר לשמוע את המילה או המשפט, ואז לבחור את המשמעות בעברית.",15,false,MUTED),margin(-1,-2,0,0,0,16));
+        p.addView(txt("המבחן בודק היכרות עם מילים, הבנת ביטויים ומשפטים, ולא רק שינון. השאלות מתקדמות בהדרגה. אם זו הפעם הראשונה שלך בשפה, זו נקודת פתיחה מצוינת.",14,false,INK),margin(-1,-2,0,0,0,20));
+        p.addView(action("מתחילים – 8 שאלות קצרות",GREEN,()->{placementIndex=0;placementScore=0;showPlacementQuestion();}));
+        content.addView(p,margin(-1,-2,16,28,16,18));teacherNote();
     }
-
     private void showPlacementQuestion(){
-        screen="placement"; content.removeAllViews();
-        LinearLayout header=card(); header.addView(txt("מבחן מיון לרמה",13,true,PURPLE));
-        header.addView(txt("שאלה "+(placementIndex+1)+" מתוך "+placementQuestions.length,20,true,INK),margin(-1,-2,0,8,0,8));
-        ProgressBar progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
-        progress.setMax(placementQuestions.length);progress.setProgress(placementIndex+1);
-        header.addView(progress,new LinearLayout.LayoutParams(-1,dp(8)));
-        content.addView(header,margin(-1,-2,16,18,16,12));
-        String[] q=placementQuestions[placementIndex];
-        LinearLayout panel=card();panel.addView(txt(q[0],21,true,INK),margin(-1,-2,0,0,0,18));
-        String[] options={q[1],q[2],q[3]};
-        for(int i=0;i<3;i++){
-            final int selected=i+1;
-            Button choice=button(options[i],0xFFF0F2F8);choice.setTextColor(INK);
-            panel.addView(choice,margin(-1,dp(56),0,7,0,0));
-            choice.setOnClickListener(v->{if(selected==Integer.parseInt(q[4]))placementScore++;placementIndex++;if(placementIndex<placementQuestions.length)showPlacementQuestion();else showPlacementResult();});
-        }
-        content.addView(panel,margin(-1,-2,16,0,16,14));
-        TextView help=txt("בחרו את התשובה המתאימה ביותר. אין הגבלת זמן.",13,false,MUTED);help.setGravity(Gravity.CENTER);content.addView(help);
+        screen="placement";content.removeAllViews();String[][] qs=placement();String[] q=qs[placementIndex];
+        LinearLayout top=card();top.addView(txt("בדיקת רמה  ·  שאלה "+(placementIndex+1)+" מתוך 8",13,true,GREEN));
+        ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(8);bar.setProgress(placementIndex+1);top.addView(bar,new LinearLayout.LayoutParams(-1,dp(7)));
+        content.addView(top,margin(-1,-2,16,18,16,12));
+        LinearLayout panel=card();panel.addView(txt("הקשיבו ובחרו את הפירוש הנכון:",16,true,INK));
+        TextView target=txt(q[0],isArabic()?27:23,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);target.setPadding(0,dp(18),0,dp(10));panel.addView(target);
+        panel.addView(action("▶  השמעת המשפט",RUST,()->speak(q[0])),margin(-1,dp(48),0,0,0,16));
+        String[] opts={q[1],q[2],q[3]};
+        for(int i=0;i<3;i++){final int choice=i+1;Button b=button(opts[i],0xFFF0EDE4);b.setTextColor(INK);panel.addView(b,margin(-1,dp(55),0,7,0,0));b.setOnClickListener(v->{if(choice==Integer.parseInt(q[4]))placementScore++;placementIndex++;if(placementIndex<8)showPlacementQuestion();else showPlacementResult();});}
+        content.addView(panel,margin(-1,-2,16,0,16,12));
+        TextView hint=txt("אפשר להשמיע שוב. אין לחץ ואין ציון עובר או נכשל.",12,false,MUTED);hint.setGravity(Gravity.CENTER);content.addView(hint);
     }
-
     private void showPlacementResult(){
-        int score=placementScore; String level,detail,route;
-        if(score<=2){level="מתחילים";detail="נתחיל מהיסודות: מילים יומיומיות, משפטים קצרים והיכרות עם הזמנים.";route="אוצר מילים בסיסי";}
-        else if(score<=4){level="בסיסי";detail="נחזק אוצר מילים, מבנה משפטים ושיחות קצרות מהיום־יום.";route="משפטים ושיחות יומיומיות";}
-        else if(score<=6){level="בינוני";detail="נתרגל שיחה שוטפת יותר, זמנים מורכבים והבנת טקסטים.";route="שיחה ודקדוק ברמה בינונית";}
-        else {level="מתקדם";detail="נתמקד בדיוק, ביטויים טבעיים, הבנת הנקרא ושיחה מורכבת.";route="אנגלית מתקדמת";}
-        prefsHolder.edit().putBoolean("placement_done",true).putInt("placement_score",score).putString("level_name",level).putString("learning_route",route).apply();
-        screen="placementResult";content.removeAllViews();
-        LinearLayout result=card();result.setPadding(dp(22),dp(28),dp(22),dp(26));
-        TextView emoji=txt("🎉",38,true,PURPLE);emoji.setGravity(Gravity.CENTER);result.addView(emoji);
-        TextView title=txt("מצאנו את נקודת ההתחלה שלך",23,true,INK);title.setGravity(Gravity.CENTER);result.addView(title,margin(-1,-2,0,8,0,0));
-        TextView levelText=txt("הרמה שלך: "+level,24,true,PURPLE);levelText.setGravity(Gravity.CENTER);result.addView(levelText,margin(-1,-2,0,14,0,0));
-        TextView scoreText=txt("ענית נכון על "+score+" מתוך "+placementQuestions.length+" שאלות",15,true,MUTED);scoreText.setGravity(Gravity.CENTER);result.addView(scoreText);
-        result.addView(txt(detail,15,false,INK),margin(-1,-2,0,18,0,0));
-        result.addView(txt("המסלול המומלץ: "+route,16,true,TEAL),margin(-1,-2,0,16,0,18));
-        result.addView(action("למסלול הלימוד שלי",PURPLE,()->{nav.setVisibility(View.VISIBLE);screen="home";updateNav();showHome();}));
-        content.addView(result,margin(-1,-2,16,36,16,18));
+        String level,explain;int s=placementScore;
+        if(s<=2){level="מתחילים מאפס";explain="נבנה יסודות בקצב רגוע: צלילים, מילים ראשונות, משמעות והגייה.";}
+        else if(s<=4){level="יסודות";explain="נחזק מילים ומשפטים שימושיים, ונבנה ביטחון בהבנה ובהגייה.";}
+        else if(s<=6){level="ביניים";explain="נתרגל משפטים מורכבים יותר, הבנת הנשמע ושיחה במצבים יומיומיים.";}
+        else{level="מתקדמים";explain="נתמקד בדיוק, שטף, אוצר מילים רחב והבנת טקסטים ושיחה.";}
+        prefs.edit().putBoolean("course_"+course+"_started",true).putInt(courseKey()+"_placement",s).putString(courseKey()+"_level",level).putInt(courseKey()+"_completed",0).apply();
+        screen="placementResult";content.removeAllViews();LinearLayout p=card();p.setPadding(dp(22),dp(25),dp(22),dp(25));
+        p.addView(txt("תוכנית הלימוד מוכנה",13,true,GREEN));
+        p.addView(txt(level,27,true,INK),margin(-1,-2,0,10,0,0));
+        p.addView(txt("תוצאה: "+s+" מתוך 8",15,true,RUST));
+        p.addView(txt(explain,15,false,MUTED),margin(-1,-2,0,12,0,16));
+        p.addView(txt("השלב הראשון שלך: "+lessons()[0][0],17,true,INK),margin(-1,-2,0,0,0,16));
+        p.addView(action("כניסה לשיעור הראשון",GREEN,()->{nav.setVisibility(View.VISIBLE);lessonIndex=0;showLesson();}));
+        content.addView(p,margin(-1,-2,16,34,16,18));teacherNote();
     }
 
     private void showHome(){
-        screen="home"; updateNav(); base("מתחילים לדבר אנגלית","כמה דקות ביום, והביטחון באנגלית גדל.");
-        LinearLayout levelCard=card(); levelCard.addView(txt("הרמה שלך: "+prefsHolder.getString("level_name","מתחילים"),16,true,TEAL)); levelCard.addView(txt("המסלול שלך: "+prefsHolder.getString("learning_route","אוצר מילים בסיסי"),13,false,MUTED),margin(-1,-2,0,5,0,0)); content.addView(levelCard,margin(-1,-2,16,0,16,12));
-        LinearLayout hero=card(); hero.setBackground(bgDrawable(0xFF242B58,22));
-        hero.addView(txt("המסע שלך לאנגלית מתחיל כאן ✨",20,true,WHITE));
-        hero.addView(txt("לומדים מילים, מתרגלים שיחות ומתקדמים בקצב שלך.",14,false,0xFFE0E5FF),margin(-1,-2,0,8,0,14));
-        hero.addView(action("מתחילים ללמוד",PURPLE,()->{screen="words";updateNav();showWords();}));
+        screen="home";nav.setVisibility(View.VISIBLE);updateNav();base("שלום, מתחילים ללמוד","המורה "+teacher+" מחכה להמשיך איתך.");
+        LinearLayout courseBox=card();courseBox.addView(txt("המסלול הפעיל: "+language(),17,true,GREEN));
+        courseBox.addView(txt("הרמה: "+prefs.getString(courseKey()+"_level","מתחילים מאפס")+"   ·   שיעורים שהושלמו: "+completed()+"/"+lessons().length,13,false,MUTED),margin(-1,-2,0,6,0,0));
+        courseBox.addView(action("מעבר בין מסלולי השפה",RUST,()->showChoose()),margin(-1,dp(48),0,12,0,0));content.addView(courseBox,margin(-1,-2,16,0,16,12));
+        LinearLayout hero=card();hero.setBackground(bg(GREEN,18));hero.addView(txt("לומדים צעד אחר צעד",22,true,PAPER));
+        hero.addView(txt("כל שיעור כולל הסבר בעברית, האזנה, תרגול ומשוב. לא צריך ידע מוקדם.",14,false,0xFFE8EDE5),margin(-1,-2,0,7,0,13));
+        hero.addView(action(completed()==0?"מתחילים מהשיעור הראשון":"ממשיכים לשיעור הבא",RUST,()->{lessonIndex=Math.min(completed(),lessons().length-1);showLesson();}));
         content.addView(hero,margin(-1,-2,16,0,16,14));
-        LinearLayout stats=new LinearLayout(this); stats.setOrientation(LinearLayout.HORIZONTAL);
-        stats.addView(statCard("מילים שנלמדו",String.valueOf(learned),"📚"),new LinearLayout.LayoutParams(0,dp(94),1));
-        stats.addView(statCard("תרגול יומי","5 דקות","⏱"),marginWeight(1,0,8,0,0));
-        content.addView(stats,margin(-1,-2,16,0,16,16));
-        content.addView(sectionTitle("מה לומדים היום?"));
-        addHomeTile("📖","אוצר מילים","מילים שימושיות עם תרגום והגייה","words");
-        addHomeTile("💬","שיחה באנגלית","תרחישים יומיומיים עם בוט מובנה","chat");
-        addHomeTile("🎯","תרגול קצר","שאלות, תשובות וחיזוק הזיכרון","practice");
-        LinearLayout note=card(); note.addView(txt("עובד גם בלי אינטרנט",16,true,TEAL)); note.addView(txt("כל התרגולים והתרחישים נמצאים בתוך האפליקציה. ההתקדמות נשמרת במכשיר.",13,false,MUTED),margin(-1,-2,0,6,0,0)); content.addView(note,margin(-1,-2,16,10,16,20));
+        content.addView(section("תוכנית הלימוד שלך"));
+        for(int i=0;i<lessons().length;i++){final int n=i;String[] l=lessons()[i];LinearLayout row=card();row.setOrientation(0);TextView num=txt((i+1)+".",20,true,RUST);row.addView(num,margin(dp(30),-2,0,0,8,0));LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.addView(txt(l[0],16,true,INK));col.addView(txt(i<completed()?"הושלם":"שיעור "+(i+1)+" · "+(i==completed()?"מומלץ להמשך":"ממתין"),12,false,MUTED));row.addView(col,new LinearLayout.LayoutParams(0,-2,1));row.setOnClickListener(v->{lessonIndex=n;showLesson();});content.addView(row,margin(-1,-2,16,0,16,7));}
+        teacherNote();
     }
-
-    private void addHomeTile(String emoji,String title,String sub,String target){
-        LinearLayout c=card(); c.setOrientation(LinearLayout.HORIZONTAL); TextView e=txt(emoji,26,true,PURPLE); c.addView(e,margin(-2,-2,0,0,14,0));
-        LinearLayout words=new LinearLayout(this); words.setOrientation(LinearLayout.VERTICAL); words.addView(txt(title,16,true,INK)); words.addView(txt(sub,12,false,MUTED),margin(-1,-2,0,4,0,0)); c.addView(words,new LinearLayout.LayoutParams(0,-2,1));
-        c.addView(txt("‹",26,true,PURPLE)); c.setOnClickListener(v->{screen=target;updateNav();if(target.equals("words"))showWords();else if(target.equals("chat"))showChat();else startQuiz();});
-        content.addView(c,margin(-1,-2,16,0,16,10));
+    private void showLessons(){
+        screen="lessons";updateNav();base("תוכנית הלימוד","שיעורים מדורגים מהבסיס ועד לרמה מתקדמת.");
+        for(int i=0;i<lessons().length;i++){final int n=i;String[] l=lessons()[i];LinearLayout c=card();c.addView(txt("שיעור "+(i+1),11,true,RUST));c.addView(txt(l[0],18,true,INK),margin(-1,-2,0,5,0,0));c.addView(txt(i<completed()?"הושלם":"לחצו לפתיחת השיעור",12,false,MUTED),margin(-1,-2,0,0,0,8));c.addView(action(i<completed()?"חזרה על השיעור":"פתיחת השיעור",GREEN,()->{lessonIndex=n;showLesson();}));content.addView(c,margin(-1,-2,16,0,16,9));}
     }
-
-    private void showWords(){
-        screen="words"; updateNav(); base("אוצר המילים","מילים שימושיות באנגלית עם תרגום והגייה.");
-        String[][] data={{"Hello","שלום","heh-LOH"},{"Thank you","תודה","THANK yoo"},{"Please","בבקשה","pleez"},{"Good morning","בוקר טוב","good MOR-ning"},{"Water","מים","WAW-ter"},{"Food","אוכל","food"},{"House","בית","hows"},{"Work","עבודה","werk"},{"Friend","חבר","frend"},{"Beautiful","יפה","BYOO-ti-ful"},{"Understand","להבין","un-der-STAND"},{"Tomorrow","מחר","tuh-MOR-oh"},{"Where is…?","איפה נמצא…?","wair iz"},{"How much?","כמה זה עולה?","how much"},{"I need help","אני צריך עזרה","eye need help"},{"I don't know","אני לא יודע","eye dohnt noh"}};
-        for(String[] w:data){
-            LinearLayout row=card(); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL);
-            LinearLayout labels=new LinearLayout(this); labels.setOrientation(LinearLayout.VERTICAL);
-            labels.addView(txt(w[0],18,true,INK)); labels.addView(txt(w[1]+"  •  "+w[2],13,false,MUTED),margin(-1,-2,0,4,0,0));
-            row.addView(labels,new LinearLayout.LayoutParams(0,-2,1));
-            TextView listen=txt("🔊",22,true,PURPLE); listen.setPadding(dp(10),dp(6),dp(10),dp(6)); row.addView(listen);
-            listen.setOnClickListener(v->speak(w[0]));
-            row.setOnClickListener(v->{speak(w[0]);learned++;prefsHolder.edit().putInt("learned",learned).apply();});
-            content.addView(row,margin(-1,-2,16,0,16,9));
-        }
-        TextView tip=txt("טיפ: לחצו על מילה כדי לשמוע אותה. ההגייה משתמשת בקול האנגלי שמותקן במכשיר.",12,false,MUTED); tip.setPadding(dp(18),dp(8),dp(18),dp(18)); content.addView(tip);
+    private void showLesson(){
+        screen="lesson";updateNav();String[] l=lessons()[lessonIndex];base("שיעור "+(lessonIndex+1)+" · "+l[0],"לומדים, מקשיבים ומתרגלים עם "+teacher+".");
+        LinearLayout p=card();p.addView(txt("המילה או הביטוי",12,true,GREEN));
+        TextView target=txt(l[1],isArabic()?30:26,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);target.setPadding(0,dp(12),0,dp(8));p.addView(target);
+        TextView pron=txt("הגייה: "+l[2],16,true,RUST);pron.setGravity(Gravity.CENTER);p.addView(pron);
+        TextView meaning=txt("פירוש: "+l[3],17,true,INK);meaning.setGravity(Gravity.CENTER);meaning.setPadding(0,dp(8),0,dp(10));p.addView(meaning);
+        p.addView(action("▶  האזנה להגייה",GREEN,()->speak(l[1])),margin(-1,dp(48),0,4,0,12));
+        p.addView(txt("ההסבר של "+teacher,16,true,GREEN));p.addView(txt(l[4],15,false,INK),margin(-1,-2,0,6,0,12));
+        p.addView(txt("דוגמה בשימוש",13,true,RUST));TextView ex=txt(l[5],isArabic()?24:20,true,INK);ex.setGravity(Gravity.CENTER);ex.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);p.addView(ex,margin(-1,-2,0,8,0,0));
+        TextView exPron=txt(l[6],14,false,MUTED);exPron.setGravity(Gravity.CENTER);p.addView(exPron);
+        TextView exMeaning=txt(l[7],15,true,INK);exMeaning.setGravity(Gravity.CENTER);p.addView(exMeaning);
+        p.addView(action("▶  השמעת הדוגמה",RUST,()->speak(l[5])),margin(-1,dp(46),0,8,0,0));
+        content.addView(p,margin(-1,-2,16,0,16,12));
+        LinearLayout teacherBox=card();teacherBox.addView(txt(teacher+" מסביר",16,true,GREEN));teacherBox.addView(txt("קחו רגע להקשיב ולחזור בקול. אין צורך למהר. אחרי שתהיו מוכנים, עברו לתרגול קצר כדי לוודא שהרעיון ברור.",14,false,MUTED));content.addView(teacherBox,margin(-1,-2,16,0,16,12));
+        content.addView(action("הבנתי – לתרגול",GREEN,()->{exerciseIndex=0;showLessonExercise();}),margin(-1,dp(54),16,0,16,20));
     }
-
-    private void showChat(){
-        screen="chat"; updateNav(); base("בואו נדבר באנגלית","בחרו מצב שיחה וענו באנגלית. הבוט מגיב לפי תרחישים מובנים.");
-        LinearLayout choose=card(); choose.addView(txt("בחרו תרחיש",16,true,INK));
-        String[] scenarios={"היכרות","בבית קפה","במלון","קניות","כיוונים בדרך"};
-        Spinner spinner=new Spinner(this); ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,scenarios); spinner.setAdapter(adapter); spinner.setSelection(Math.max(0,Arrays.asList(scenarios).indexOf(scenario))); choose.addView(spinner,margin(-1,dp(48),0,8,0,0));
-        content.addView(choose,margin(-1,-2,16,0,16,10));
-        chatMessages=new LinearLayout(this); chatMessages.setOrientation(LinearLayout.VERTICAL); chatMessages.setPadding(dp(12),dp(12),dp(12),dp(12)); chatMessages.setBackground(bgDrawable(WHITE,18));
-        content.addView(chatMessages,margin(-1,-2,16,0,16,10));
-        LinearLayout composer=new LinearLayout(this); composer.setGravity(Gravity.CENTER_VERTICAL);
-        chatInput=new EditText(this); chatInput.setSingleLine(true); chatInput.setHint("כתבו תשובה באנגלית…"); chatInput.setTextSize(15); chatInput.setPadding(dp(12),dp(10),dp(12),dp(10)); chatInput.setBackground(bgDrawable(WHITE,14)); composer.addView(chatInput,new LinearLayout.LayoutParams(0,dp(50),1));
-        Button send=button("שליחה",PURPLE); composer.addView(send,margin(-2,dp(50),8,0,0,0)); content.addView(composer,margin(-1,-2,16,0,16,18));
-        spinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){} public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){String next=scenarios[pos];if(!next.equals(scenario)){scenario=next;scenarioStep=0;renderChatStart();}}});
-        send.setOnClickListener(v->sendChat()); renderChatStart();
+    private void showLessonExercise(){
+        screen="exercise";updateNav();String[] l=lessons()[lessonIndex];base("בדיקת הבנה","שאלה אחת קצרה על מה שלמדנו.");
+        LinearLayout p=card();p.addView(txt(l[8],18,true,INK),margin(-1,-2,0,0,0,16));
+        String[] opts={l[9],l[10],l[11]};for(int i=0;i<3;i++){final int n=i+1;Button b=button(opts[i],0xFFF0EDE4);b.setTextColor(INK);p.addView(b,margin(-1,dp(54),0,7,0,0));b.setOnClickListener(v->{if(n==Integer.parseInt(l[12])){Toast.makeText(this,"נכון מאוד! "+teacher+" גאה בהתקדמות שלך.",Toast.LENGTH_SHORT).show();int next=Math.max(completed(),lessonIndex+1);prefs.edit().putInt(courseKey()+"_completed",next).apply();showLessonDone(true);}else{new android.app.AlertDialog.Builder(this).setTitle("כמעט!").setMessage("לא נורא. חזרו להסבר של "+teacher+" ונסו שוב.").setPositiveButton("לנסות שוב",(d,w)->showLessonExercise()).setNegativeButton("לחזור להסבר",(d,w)->showLesson()).show();}});}
+        content.addView(p,margin(-1,-2,16,10,16,14));
     }
-
-    private void renderChatStart(){
-        if(chatMessages==null)return; chatMessages.removeAllViews(); scenarioStep=0;
-        String prompt=chatPrompt(); addBubble("מדריך",prompt,false);
+    private void showLessonDone(boolean ok){
+        screen="done";updateNav();base("התקדמות יפה!","כל שיעור הוא עוד צעד בדרך.");
+        LinearLayout p=card();p.addView(txt("✓  השיעור הושלם",23,true,GREEN));p.addView(txt("השלמת את: "+lessons()[lessonIndex][0],16,true,INK),margin(-1,-2,0,10,0,0));
+        if(lessonIndex<lessons().length-1)p.addView(action("לשיעור הבא",GREEN,()->{lessonIndex++;showLesson();}),margin(-1,dp(52),0,12,0,0));
+        p.addView(action("חזרה למסלול",RUST,()->showLessons()),margin(-1,dp(50),0,8,0,0));content.addView(p,margin(-1,-2,16,12,16,14));
     }
-    private String chatPrompt(){
-        if(scenario.equals("בבית קפה"))return "Hello! Welcome. What would you like to drink?";
-        if(scenario.equals("במלון"))return "Good evening! Do you have a reservation?";
-        if(scenario.equals("קניות"))return "Hi! Can I help you find something?";
-        if(scenario.equals("כיוונים בדרך"))return "Excuse me! Where would you like to go?";
-        return "Hello! Nice to meet you. What is your name?";
+    private void showReview(){
+        screen="review";updateNav();base("חזרה וחיזוק","חוזרים על מה שכבר למדת כדי לזכור לאורך זמן.");
+        if(completed()==0){LinearLayout c=card();c.addView(txt("עדיין אין שיעורים שהושלמו",18,true,INK));c.addView(txt("אחרי השיעור הראשון יופיעו כאן תרגילי חזרה.",14,false,MUTED));c.addView(action("לשיעור הראשון",GREEN,()->{lessonIndex=0;showLesson();}));content.addView(c,margin(-1,-2,16,0,16,12));return;}
+        for(int i=0;i<Math.min(completed(),lessons().length);i++){final int n=i;String[] l=lessons()[i];LinearLayout c=card();c.addView(txt(l[0],17,true,INK));c.addView(txt(l[1]+"  ·  "+l[3],14,false,MUTED),margin(-1,-2,0,5,0,0));c.addView(action("האזנה ותרגול מחדש",GREEN,()->{lessonIndex=n;showLesson();}));content.addView(c,margin(-1,-2,16,0,16,9));}
     }
-    private void sendChat(){
-        if(chatInput==null)return; String answer=chatInput.getText().toString().trim(); if(answer.isEmpty())return;
-        addBubble("אתם",answer,true); chatInput.setText("");
-        String lower=answer.toLowerCase(Locale.US); String reply; String tip="";
-        if(!lower.matches(".*\\b(i am|i'm|my name|i would|i want|i\u2019d|yes|no|please|thank|hello|hi|good|the|a|an|to|is|are|can|where|one|two|water|coffee|tea|room|help|looking|go|need|like).*")){
-            tip="נסה לבנות משפט קצר עם I, למשל: I would like…";
-        } else if(lower.contains("i am") && lower.contains("name")) tip="אפשר לומר בפשטות: My name is…";
-        if(scenario.equals("בבית קפה")) reply=lower.contains("coffee")||lower.contains("tea")||lower.contains("water")?"Great choice! Would you like anything to eat?":"You can say: I would like a coffee, please.";
-        else if(scenario.equals("במלון")) reply=lower.contains("yes")||lower.contains("reservation")?"Wonderful. May I have your name, please?":"You can say: Yes, I have a reservation.";
-        else if(scenario.equals("קניות")) reply=lower.contains("looking")||lower.contains("shirt")||lower.contains("shoes")?"Sure! What size or color do you need?":"You can say: I'm looking for a shirt, please.";
-        else if(scenario.equals("כיוונים בדרך")) reply=lower.contains("station")||lower.contains("hotel")||lower.contains("center")?"Go straight ahead and turn left at the next street.":"You can ask: How can I get to the train station?";
-        else reply=lower.contains("name")||lower.contains("daniel")?"Nice to meet you! Where are you from?":"You can answer: My name is Daniel. What's your name?";
-        if(!tip.isEmpty())addBubble("טיפ בעברית",tip,false);
-        addBubble("מדריך",reply,false);
-        scenarioStep++;
-    }
-    private void addBubble(String who,String message,boolean user){
-        LinearLayout b=new LinearLayout(this); b.setOrientation(LinearLayout.VERTICAL); b.setPadding(dp(12),dp(9),dp(12),dp(9)); b.setBackground(bgDrawable(user?0xFFECEBFF:0xFFF3F6FA,14));
-        b.addView(txt(who,11,true,user?PURPLE:TEAL)); TextView m=txt(message,15,false,INK); m.setGravity(Gravity.LEFT); b.addView(m,margin(-1,-2,0,3,0,0));
-        chatMessages.addView(b,margin(-1,-2,0,0,0,8));
-    }
-
-    private void startQuiz(){screen="practice";updateNav();quizIndex=0;quizScore=0;showQuizQuestion();}
-    private final String[][] questions={
-        {"איך אומרים באנגלית ״תודה״?","Please","Thank you","Sorry","2"},
-        {"מה פירוש המילה Water?","מים","אוכל","בית","1"},
-        {"בחרו את המשפט הנכון:","I is happy","I am happy","I are happy","2"},
-        {"איך אומרים ״איפה השירותים?״","Where is the bathroom?","How much bathroom?","I need bathroom where?","1"},
-        {"מה פירוש Tomorrow?","אתמול","היום","מחר","3"},
-        {"השלימו: She ___ a student.","am","is","are","2"}
-    };
-    private void showQuizQuestion(){
-        base("תרגול קצר","שאלה "+(quizIndex+1)+" מתוך "+questions.length+" • בחרו תשובה אחת.");
-        if(quizIndex>=questions.length){
-            LinearLayout result=card(); result.addView(txt("סיימתם! 🎉",24,true,PURPLE)); result.addView(txt("עניתם נכון על "+quizScore+" מתוך "+questions.length+" שאלות.",17,true,INK),margin(-1,-2,0,10,0,12));
-            result.addView(action("מבחן נוסף",PURPLE,()->startQuiz())); content.addView(result,margin(-1,-2,16,10,16,10)); prefsHolder.edit().putInt("last_score",quizScore).apply();return;
-        }
-        String[] q=questions[quizIndex]; LinearLayout panel=card(); panel.addView(txt(q[0],20,true,INK));
-        String[] opts={q[1],q[2],q[3]}; for(int i=0;i<3;i++){final int choice=i+1; Button b=button(opts[i],0xFFF0F2F8); b.setTextColor(INK); panel.addView(b,margin(-1,dp(54),0,10,0,0)); b.setOnClickListener(v->{if(choice==Integer.parseInt(q[4]))quizScore++;quizIndex++;showQuizQuestion();});}
-        content.addView(panel,margin(-1,-2,16,10,16,12));
-        TextView score=txt("תשובות נכונות עד עכשיו: "+quizScore,13,true,MUTED); score.setPadding(dp(20),dp(4),dp(20),dp(12)); content.addView(score);
-    }
-
     private void showProgress(){
-        screen="progress";updateNav();base("ההתקדמות שלי","כל צעד קטן מקרב אותך לשטף באנגלית.");
-        LinearLayout c=card(); c.addView(txt("📚  "+learned+" מילים שנלמדו",20,true,INK)); c.addView(txt("המשיכו לחזור על המילים ולתרגל שיחות קצרות מדי יום.",14,false,MUTED),margin(-1,-2,0,8,0,0)); content.addView(c,margin(-1,-2,16,0,16,12));
-        LinearLayout d=card(); d.addView(txt("🎯  תוצאת התרגול האחרון",16,true,INK)); d.addView(txt(prefsHolder.getInt("last_score",0)+" תשובות נכונות במבחן האחרון",14,false,MUTED),margin(-1,-2,0,8,0,0)); content.addView(d,margin(-1,-2,16,0,16,12));
-        content.addView(action("להמשיך ללמוד",PURPLE,()->{screen="words";updateNav();showWords();}),margin(-1,dp(52),16,8,16,10));
-        content.addView(action("לבצע מבחן מיון מחדש",0xFF77718F,()->{placementIndex=0;placementScore=0;showPlacementIntro();}),margin(-1,dp(52),16,8,16,10));
-        TextView offline=txt("הנתונים נשמרים מקומית במכשיר שלך.",12,false,MUTED);offline.setGravity(Gravity.CENTER);content.addView(offline,margin(-1,-2,0,12,0,20));
+        screen="progress";updateNav();base("ההתקדמות שלי","כל הנתונים נשמרים בנפרד לכל שפה.");
+        LinearLayout p=card();p.addView(txt(language(),20,true,GREEN));p.addView(txt("רמה: "+prefs.getString(courseKey()+"_level","מתחילים מאפס"),15,true,INK),margin(-1,-2,0,8,0,0));
+        p.addView(txt("שיעורים שהושלמו: "+completed()+" מתוך "+lessons().length,16,true,INK));ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(lessons().length);bar.setProgress(completed());p.addView(bar,new LinearLayout.LayoutParams(-1,dp(8)));
+        p.addView(txt("ציון מבחן ההתאמה: "+prefs.getInt(courseKey()+"_placement",0)+" מתוך 8",13,false,MUTED),margin(-1,-2,0,10,0,0));p.addView(action("לחזור על מבחן ההתאמה",RUST,()->{placementIndex=0;placementScore=0;showPlacementIntro();}),margin(-1,dp(48),0,10,0,0));content.addView(p,margin(-1,-2,16,0,16,12));
+        content.addView(action("בחירת שפה אחרת",GREEN,()->showChoose()),margin(-1,dp(52),16,0,16,18));
     }
 
-    private LinearLayout statCard(String title,String value,String icon){LinearLayout c=card();c.addView(txt(icon+"  "+title,12,true,MUTED));c.addView(txt(value,21,true,INK),margin(-1,-2,0,7,0,0));return c;}
-    private TextView sectionTitle(String s){TextView t=txt(s,18,true,INK);t.setPadding(dp(20),dp(8),dp(20),dp(10));content.addView(t);return t;}
-    private LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setPadding(dp(16),dp(15),dp(16),dp(15));c.setBackground(bgDrawable(WHITE,18));return c;}
-    private Button action(String label,int color,Runnable run){Button b=button(label,color);b.setTextColor(WHITE);b.setOnClickListener(v->run.run());return b;}
-    private Button button(String label,int color){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setTextSize(15);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setBackground(bgDrawable(color,14));b.setPadding(dp(12),dp(5),dp(12),dp(5));return b;}
+    private void speak(String text){
+        if(tts==null||!ttsReady){Toast.makeText(this,"מנוע ההקראה עדיין נטען. נסו שוב בעוד רגע.",Toast.LENGTH_SHORT).show();return;}
+        Locale loc=isArabic()?new Locale("ar"):Locale.US;int result=tts.setLanguage(loc);
+        if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){Toast.makeText(this,"לא מותקן במכשיר קול מתאים לשפה. אפשר להתקין קול דרך הגדרות המכשיר.",Toast.LENGTH_LONG).show();return;}
+        tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lesson");
+    }
+    private LinearLayout section(String s){TextView t=txt(s,18,true,INK);t.setPadding(dp(20),dp(8),dp(20),dp(10));content.addView(t);return new LinearLayout(this);}
+    private LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(16),dp(15),dp(16),dp(15));c.setBackground(bg(PAPER,16));return c;}
+    private Button action(String label,int color,Runnable r){Button b=button(label,color);b.setTextColor(PAPER);b.setOnClickListener(v->r.run());return b;}
+    private Button button(String label,int color){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setTextSize(15);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setBackground(bg(color,12));b.setPadding(dp(12),dp(5),dp(12),dp(5));return b;}
     private TextView txt(String s,int size,boolean bold,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.RIGHT);t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
-    private GradientDrawable bgDrawable(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
-    private GradientDrawable bgDrawable(int color,int tl,int tr,int bl,int br){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadii(new float[]{dp(tl),dp(tl),dp(tr),dp(tr),dp(br),dp(br),dp(bl),dp(bl)});return d;}
+    private GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));d.setStroke(dp(1),LINE);return d;}
+    private GradientDrawable bg(int color,int tl,int tr,int bl,int br){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadii(new float[]{dp(tl),dp(tl),dp(tr),dp(tr),dp(br),dp(br),dp(bl),dp(bl)});return d;}
     private LinearLayout.LayoutParams margin(int w,int h,int l,int t,int r,int b){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w,h);p.setMargins(dp(l),dp(t),dp(r),dp(b));return p;}
-    private LinearLayout.LayoutParams marginWeight(float weight,int l,int t,int r,int b){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(94),weight);p.setMargins(dp(l),dp(t),dp(r),dp(b));return p;}
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
-    private void speak(String word){if(ttsReady)tts.speak(word,TextToSpeech.QUEUE_FLUSH,null,"word");else Toast.makeText(this,"מנוע ההקראה אינו מוכן. בדקו שמותקן קול אנגלי במכשיר.",Toast.LENGTH_LONG).show();}
     @Override protected void onDestroy(){if(tts!=null){tts.stop();tts.shutdown();}super.onDestroy();}
 }
