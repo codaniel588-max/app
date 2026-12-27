@@ -322,7 +322,7 @@ public class MainActivity extends Activity {
         LinearLayout courseBox=card();
         courseBox.addView(txt("המסלול הפעיל: "+language(),18,true,GREEN));
         courseBox.addView(txt("רמת פתיחה: "+prefs.getString(courseKey()+"_level","מתחילים מאפס"),13,false,MUTED),margin(-1,-2,0,4,0,0));
-        courseBox.addView(txt(done>=total?"המסלול הושלם":("התחנה הנוכחית: "+moduleName(currentModule)),14,true,INK),margin(-1,-2,0,8,0,0));
+        courseBox.addView(txt(done>=total?"יחידות הבסיס הושלמו · ממשיכים לשלב המתקדם":("התחנה הנוכחית: "+moduleName(currentModule)),14,true,INK),margin(-1,-2,0,8,0,0));
         courseBox.addView(txt("הושלמו "+done+" מתוך "+total+" שיעורים",12,false,MUTED));
         ProgressBar totalBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);totalBar.setMax(total);totalBar.setProgress(done);
         courseBox.addView(totalBar,new LinearLayout.LayoutParams(-1,dp(8)));
@@ -592,17 +592,15 @@ public class MainActivity extends Activity {
 
     private void showProgress(){
         screen="progress";updateNav();base("ההתקדמות שלי","רואים מה כבר נלמד, מה השלב הנוכחי ומה נפתח בהמשך.");
-        int done=completed(),total=lessons().length,currentModule=Math.min(3,done/4);
+        int done=completed(),total=lessons().length,currentModule=Math.min(6,done/4);
         LinearLayout p=card();p.addView(txt(language(),20,true,GREEN));
         p.addView(txt("רמת פתיחה: "+prefs.getString(courseKey()+"_level","מתחילים מאפס"),14,true,INK),margin(-1,-2,0,8,0,0));
         p.addView(txt("תרגולי שיחה שהושלמו: "+prefs.getInt(courseKey()+"_conversation_completed",0),13,true,GREEN),margin(-1,-2,0,6,0,0));
-        p.addView(txt("תרגולי שיחה שהושלמו: "+prefs.getInt(courseKey()+"_conversation_completed",0),13,true,GREEN),margin(-1,-2,0,6,0,0));
-        p.addView(txt(done>=total?"כל 16 השיעורים הושלמו":"התחנה הנוכחית: "+moduleName(currentModule),14,true,GREEN),margin(-1,-2,0,4,0,0));
+        p.addView(txt(done>=total?"16 שיעורי הבסיס הושלמו · ההמשך בתוכנית המתקדמת":"התחנה הנוכחית: "+moduleName(currentModule),14,true,GREEN),margin(-1,-2,0,4,0,0));
         p.addView(txt("שיעורים שהושלמו: "+done+" מתוך "+total,13,false,MUTED),margin(-1,-2,0,5,0,0));
         ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(total);bar.setProgress(done);p.addView(bar,new LinearLayout.LayoutParams(-1,dp(8)));
         p.addView(txt("ציון מבחן ההתאמה: "+prefs.getInt(courseKey()+"_placement",0)+" מתוך 8",13,false,MUTED),margin(-1,-2,0,10,0,0));
         p.addView(action("לחזור על מבחן ההתאמה",RUST,()->{placementIndex=0;placementScore=0;showPlacementIntro();}),margin(-1,dp(48),0,10,0,0));
-        p.addView(action("תרגול שיחה מול המערכת",GREEN,()->showConversation()),margin(-1,dp(48),0,7,0,0));
         p.addView(action("תרגול שיחה מול המערכת",GREEN,()->showConversation()),margin(-1,dp(48),0,7,0,0));
         content.addView(p,margin(-1,-2,16,0,16,12));
         for(int m=0;m<7;m++){
