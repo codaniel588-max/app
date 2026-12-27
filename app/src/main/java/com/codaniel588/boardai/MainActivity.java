@@ -154,7 +154,7 @@ public class MainActivity extends Activity {
         else if(s<=4){level="יסודות";explain="נחזק מילים ומשפטים שימושיים, ונבנה ביטחון בהבנה ובהגייה.";}
         else if(s<=6){level="ביניים";explain="נתרגל משפטים מורכבים יותר, הבנת הנשמע ושיחה במצבים יומיומיים.";}
         else{level="מתקדמים";explain="נתמקד בדיוק, שטף, אוצר מילים רחב והבנת טקסטים ושיחה.";}
-        prefs.edit().putBoolean("course_"+course+"_started",true).putInt(courseKey()+"_placement",s).putString(courseKey()+"_level",level).putInt(courseKey()+"_completed",0).apply();
+        prefs.edit().putBoolean("course_"+course+"_started",true).putInt(courseKey()+"_placement",s).putString(courseKey()+"_level",level).apply();
         screen="placementResult";content.removeAllViews();LinearLayout p=card();p.setPadding(dp(22),dp(25),dp(22),dp(25));
         p.addView(txt("תוכנית הלימוד מוכנה",13,true,GREEN));
         p.addView(txt(level,27,true,INK),margin(-1,-2,0,10,0,0));
@@ -174,7 +174,7 @@ public class MainActivity extends Activity {
         hero.addView(txt("כל שיעור כולל הסבר בעברית, האזנה, תרגול ומשוב. לא צריך ידע מוקדם.",14,false,0xFFE8EDE5),margin(-1,-2,0,7,0,13));
         hero.addView(action(completed()==0?"מתחילים מהשיעור הראשון":"ממשיכים לשיעור הבא",RUST,()->{lessonIndex=Math.min(completed(),lessons().length-1);showLesson();}));
         content.addView(hero,margin(-1,-2,16,0,16,14));
-        content.addView(section("תוכנית הלימוד שלך"));
+        section("תוכנית הלימוד שלך");
         for(int i=0;i<lessons().length;i++){final int n=i;String[] l=lessons()[i];LinearLayout row=card();row.setOrientation(0);TextView num=txt((i+1)+".",20,true,RUST);row.addView(num,margin(dp(30),-2,0,0,8,0));LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.addView(txt(l[0],16,true,INK));col.addView(txt(i<completed()?"הושלם":"שיעור "+(i+1)+" · "+(i==completed()?"מומלץ להמשך":"ממתין"),12,false,MUTED));row.addView(col,new LinearLayout.LayoutParams(0,-2,1));row.setOnClickListener(v->{lessonIndex=n;showLesson();});content.addView(row,margin(-1,-2,16,0,16,7));}
         teacherNote();
     }
@@ -229,7 +229,7 @@ public class MainActivity extends Activity {
         if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){Toast.makeText(this,"לא מותקן במכשיר קול מתאים לשפה. אפשר להתקין קול דרך הגדרות המכשיר.",Toast.LENGTH_LONG).show();return;}
         tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lesson");
     }
-    private LinearLayout section(String s){TextView t=txt(s,18,true,INK);t.setPadding(dp(20),dp(8),dp(20),dp(10));content.addView(t);return new LinearLayout(this);}
+    private void section(String s){TextView t=txt(s,18,true,INK);t.setPadding(dp(20),dp(8),dp(20),dp(10));content.addView(t);}
     private LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(16),dp(15),dp(16),dp(15));c.setBackground(bg(PAPER,16));return c;}
     private Button action(String label,int color,Runnable r){Button b=button(label,color);b.setTextColor(PAPER);b.setOnClickListener(v->r.run());return b;}
     private Button button(String label,int color){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setTextSize(15);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setBackground(bg(color,12));b.setPadding(dp(12),dp(5),dp(12),dp(5));return b;}
