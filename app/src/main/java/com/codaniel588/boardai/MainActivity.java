@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
         {"זמן ופגישות","دابا","דַאבַּא","עכשיו","מילה מרכזית בדיבור המרוקאי. היא נשמעת בשיחות רבות ומשמעותה עכשיו.","غدا","עְ'דַא","מחר.","מה פירוש דַאבַּא?","אתמול","עכשיו","מחר","2"},
         {"משפחה ואנשים","خويا","ח׳וּיַא","אחי / ידידי","פנייה ידידותית לגבר. במרוקאית משתמשים בה גם בין חברים, לא רק לאח ביולוגי.","ختي","ח׳ְתִי","אחותי / ידידתי.","למי פונים במילה ח׳וּיַא?","לחבר או אח","למוכר","לנהג בלבד","1"},
         {"פעלים יומיומיים","كنمشي","כְּנְמְשִי","אני הולך","במרוקאית התחילית כְּנְ מציינת פעולה בהווה בגוף ראשון יחיד.","كنقرا","כְּנְקְרַא","אני קורא / לומד.","מה פירוש כְּנְמְשִי?","אני הולך","אני אוכל","אני שותה","1"},
-        {"תוכניות לעתיד","غادي نمشي","עַ'אדִי נְמְשִי","אני הולך / מתכוון ללכת","עַ'אדִי לפני פועל מציין עתיד או כוונה. זו תבנית נפוצה מאוד במרוקאית.","غادي نتعلم","עַ'אדִי نְתְעַלְּם","אני עומד ללמוד.","מה מסמן עַ'אדִי?","עבר","עתיד או כוונה","שלילה","2"},
+        {"תוכניות לעתיד","غادي نمشي","עַ'אדִי נְמְשִי","אני הולך / מתכוון ללכת","עַ'אדִי לפני פועל מציין עתיד או כוונה. זו תבנית נפוצה מאוד במרוקאית.","غادي نتعلم","עַ'אדִי נְתְעַלְּם","אני עומד ללמוד.","מה מסמן עַ'אדִי?","עבר","עתיד או כוונה","שלילה","2"},
         {"שיחה קצרה והבנה","فين غادي؟","פִין עַ'אדִי?","לאן אתה הולך?","פִין שואלת איפה או לאן, ועַ'אדִי מתאר הליכה או כוונה. הקשיבו לצירוף כולו ולא רק למילה אחת.","غادي للسوق","עַ'אדִי לְסּוּק","אני הולך לשוק.","מה שואלת השאלה פִין עַ'אדִי?","לאן אתה הולך?","מה אכלת?","מה השעה?","1"}
     };
 
@@ -208,10 +208,10 @@ public class MainActivity extends Activity {
         page.addView(txt("לומדים שפה. בונים ביטחון.",27,true,INK));
         page.addView(txt("תוכנית לימוד אישית, מהצליל הראשון ועד שיחה עצמאית.",15,false,MUTED),margin(-1,-2,0,10,0,22));
         page.addView(txt("באיזו שפה תרצו להתחיל?",18,true,INK),margin(-1,-2,0,0,0,12));
-        addCourseCard(page,"EN","אנגלית","","מסלול מדורג מהצלילים והמילים הראשונות ועד שיחה שוטפת.","en");
-        addCourseCard(page,"ع","ערבית ספרותית","","מסלול מדורג מהצלילים והאותיות ועד קריאה ושיחה.","ar");
-        addCourseCard(page,"م","ערבית מרוקאית","","מרוקאית מדוברת מהמפגש הראשון ועד שיחות בשוק, בבית ובדרך.","ma");
-        page.addView(txt("אפשר ללמוד את שתי השפות. ההתקדמות בכל מסלול נשמרת בנפרד.",12,false,MUTED),margin(-1,-2,0,18,0,0));
+        addCourseCard(page,"א","אנגלית","","מסלול מדורג מהצלילים והמילים הראשונות ועד שיחה שוטפת.","en");
+        addCourseCard(page,"ע","ערבית ספרותית","","מסלול מדורג מהצלילים והאותיות ועד קריאה ושיחה.","ar");
+        addCourseCard(page,"מ","ערבית מרוקאית","","מרוקאית מדוברת מהמפגש הראשון ועד שיחות בשוק, בבית ובדרך.","ma");
+        page.addView(txt("אפשר ללמוד בכל שלושת המסלולים. ההתקדמות בכל מסלול נשמרת בנפרד.",12,false,MUTED),margin(-1,-2,0,18,0,0));
         content.addView(page,margin(-1,-2,16,30,16,20));
         teacherNote();
     }
@@ -239,7 +239,7 @@ public class MainActivity extends Activity {
         ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(8);bar.setProgress(placementIndex+1);top.addView(bar,new LinearLayout.LayoutParams(-1,dp(7)));
         content.addView(top,margin(-1,-2,16,18,16,12));
         LinearLayout panel=card();panel.addView(txt("הקשיבו ובחרו את הפירוש הנכון:",16,true,INK));
-        TextView target=txt(placementPronunciations()[placementIndex],23,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);target.setPadding(0,dp(18),0,dp(10));panel.addView(target);
+        TextView target=txt(placementPronunciations()[placementIndex],23,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(View.TEXT_DIRECTION_RTL);target.setPadding(0,dp(18),0,dp(10));panel.addView(target);
         panel.addView(action("▶  השמעת המשפט",RUST,()->speak(q[0])),margin(-1,dp(48),0,0,0,16));
         String[] opts={q[1],q[2],q[3]};
         for(int i=0;i<3;i++){final int choice=i+1;Button b=button(opts[i],0xFFF0EDE4);b.setTextColor(INK);panel.addView(b,margin(-1,dp(55),0,7,0,0));b.setOnClickListener(v->{if(choice==Integer.parseInt(q[4]))placementScore++;placementIndex++;if(placementIndex<8)showPlacementQuestion();else showPlacementResult();});}
@@ -283,12 +283,12 @@ public class MainActivity extends Activity {
     private void showLesson(){
         screen="lesson";updateNav();String[] l=lessons()[lessonIndex];base("שיעור "+(lessonIndex+1)+" · "+l[0],"לומדים, מקשיבים ומתרגלים עם "+teacher+".");
         LinearLayout p=card();p.addView(txt("המילה או הביטוי",12,true,GREEN));
-        TextView target=txt(l[2],27,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);target.setPadding(0,dp(12),0,dp(8));p.addView(target);
+        TextView target=txt(l[2],27,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(View.TEXT_DIRECTION_RTL);target.setPadding(0,dp(12),0,dp(8));p.addView(target);
         TextView pron=txt("הגייה: "+l[2],16,true,RUST);pron.setGravity(Gravity.CENTER);p.addView(pron);
         TextView meaning=txt("פירוש: "+l[3],17,true,INK);meaning.setGravity(Gravity.CENTER);meaning.setPadding(0,dp(8),0,dp(10));p.addView(meaning);
         p.addView(action("▶  האזנה להגייה",GREEN,()->speak(l[1])),margin(-1,dp(48),0,4,0,12));
         p.addView(txt("ההסבר של "+teacher,16,true,GREEN));p.addView(txt(lessonExplanation(),15,false,INK),margin(-1,-2,0,6,0,12));
-        p.addView(txt("דוגמה בשימוש",13,true,RUST));TextView ex=txt(l[6],22,true,INK);ex.setGravity(Gravity.CENTER);ex.setTextDirection(isArabic()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR);p.addView(ex,margin(-1,-2,0,8,0,0));
+        p.addView(txt("דוגמה בשימוש",13,true,RUST));TextView ex=txt(l[6],22,true,INK);ex.setGravity(Gravity.CENTER);ex.setTextDirection(View.TEXT_DIRECTION_RTL);p.addView(ex,margin(-1,-2,0,8,0,0));
         TextView exPron=txt("הגייה בעברית מנוקדת",12,false,MUTED);exPron.setGravity(Gravity.CENTER);p.addView(exPron);
         TextView exMeaning=txt("המשמעות: "+l[7],15,true,INK);exMeaning.setGravity(Gravity.CENTER);p.addView(exMeaning);
         p.addView(action("▶  השמעת הדוגמה",RUST,()->speak(l[5])),margin(-1,dp(46),0,8,0,0));
@@ -324,6 +324,7 @@ public class MainActivity extends Activity {
     private void speak(String text){
         if(tts==null||!ttsReady){Toast.makeText(this,"מנוע ההקראה עדיין נטען. נסו שוב בעוד רגע.",Toast.LENGTH_SHORT).show();return;}
         Locale loc=course.equals("ma")?new Locale("ar","MA"):(isArabic()?new Locale("ar"):Locale.US);int result=tts.setLanguage(loc);
+        if(course.equals("ma")&&(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED))result=tts.setLanguage(new Locale("ar"));
         if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){Toast.makeText(this,"לא מותקן במכשיר קול מתאים לשפה. אפשר להתקין קול דרך הגדרות המכשיר.",Toast.LENGTH_LONG).show();return;}
         tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lesson");
     }
