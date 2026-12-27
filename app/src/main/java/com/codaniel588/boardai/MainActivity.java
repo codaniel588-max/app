@@ -276,12 +276,12 @@ public class MainActivity extends Activity {
         hero.addView(action(completed()==0?"מתחילים מהשיעור הראשון":"ממשיכים לשיעור הבא",RUST,()->{lessonIndex=Math.min(completed(),lessons().length-1);showLesson();}));
         content.addView(hero,margin(-1,-2,16,0,16,14));
         section("תוכנית הלימוד שלך");
-        for(int i=0;i<lessons().length;i++){final int n=i;String[] l=lessons()[i];LinearLayout row=card();row.setOrientation(0);TextView num=txt((i+1)+".",20,true,RUST);row.addView(num,margin(dp(30),-2,0,0,8,0));LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.addView(txt(l[0],16,true,INK));col.addView(txt(i<completed()?"הושלם":"שיעור "+(i+1)+" · "+(i==completed()?"מומלץ להמשך":"ממתין"),12,false,MUTED));row.addView(col,new LinearLayout.LayoutParams(0,-2,1));row.setOnClickListener(v->{lessonIndex=n;showLesson();});content.addView(row,margin(-1,-2,16,0,16,7));}
+        for(int i=0;i<lessons().length;i++){final int n=i;String[] l=lessons()[i];LinearLayout row=card();row.setOrientation(0);TextView num=txt((i+1)+".",20,true,RUST);row.addView(num,margin(dp(30),-2,0,0,8,0));LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.addView(txt(l[0],16,true,INK));col.addView(txt(i<completed()?"הושלם":"שיעור "+(i+1)+" · "+(i==completed()?"מומלץ להמשך":"ממתין"),12,false,MUTED));row.addView(col,new LinearLayout.LayoutParams(0,-2,1));if(n<=completed())row.setOnClickListener(v->{lessonIndex=n;showLesson();});else row.setAlpha(0.5f);content.addView(row,margin(-1,-2,16,0,16,7));}
         teacherNote();
     }
     private void showLessons(){
         screen="lessons";updateNav();base("תוכנית הלימוד","שיעורים מדורגים מהבסיס ועד לרמה מתקדמת.");
-        for(int i=0;i<lessons().length;i++){final int n=i;String[] l=lessons()[i];LinearLayout c=card();c.addView(txt("שיעור "+(i+1),11,true,RUST));c.addView(txt(l[0],18,true,INK),margin(-1,-2,0,5,0,0));c.addView(txt(i<completed()?"הושלם":"לחצו לפתיחת השיעור",12,false,MUTED),margin(-1,-2,0,0,0,8));c.addView(action(i<completed()?"חזרה על השיעור":"פתיחת השיעור",GREEN,()->{lessonIndex=n;showLesson();}));content.addView(c,margin(-1,-2,16,0,16,9));}
+        for(int i=0;i<lessons().length;i++){final int n=i;String[] l=lessons()[i];LinearLayout c=card();c.addView(txt("שיעור "+(i+1),11,true,RUST));c.addView(txt(l[0],18,true,INK),margin(-1,-2,0,5,0,0));c.addView(txt(i<completed()?"הושלם":"לחצו לפתיחת השיעור",12,false,MUTED),margin(-1,-2,0,0,0,8));Button open=action(i<completed()?"חזרה על השיעור":(i==completed()?"פתיחת השיעור":"השיעור ייפתח בהמשך"),GREEN,()->{lessonIndex=n;showLesson();});if(i>completed()){open.setEnabled(false);open.setAlpha(0.45f);}c.addView(open);content.addView(c,margin(-1,-2,16,0,16,9));}
     }
     private void showLesson(){
         screen="lesson";updateNav();String[] l=lessons()[lessonIndex];base("שיעור "+(lessonIndex+1)+" · "+l[0],"לומדים, מקשיבים ומתרגלים עם "+teacher+".");
@@ -325,8 +325,7 @@ public class MainActivity extends Activity {
     private void speak(String text){
         if(tts==null||!ttsReady){Toast.makeText(this,"מנוע ההקראה עדיין נטען. נסו שוב בעוד רגע.",Toast.LENGTH_SHORT).show();return;}
         Locale loc=course.equals("ma")?new Locale("ar","MA"):(isArabic()?new Locale("ar"):Locale.US);int result=tts.setLanguage(loc);
-        if(course.equals("ma")&&(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED))result=tts.setLanguage(new Locale("ar"));
-        if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){Toast.makeText(this,"לא מותקן במכשיר קול מתאים לשפה. אפשר להתקין קול דרך הגדרות המכשיר.",Toast.LENGTH_LONG).show();return;}
+        if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){String message=course.equals("ma")?"לא מותקן במכשיר קול מרוקאי מתאים. אפשר להמשיך ללמוד לפי התעתיק העברי המנוקד.":"לא מותקן במכשיר קול מתאים לשפה. אפשר להתקין קול דרך הגדרות המכשיר.";Toast.makeText(this,message,Toast.LENGTH_LONG).show();return;}
         tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lesson");
     }
     private void section(String s){TextView t=txt(s,18,true,INK);t.setPadding(dp(20),dp(8),dp(20),dp(10));content.addView(t);}
