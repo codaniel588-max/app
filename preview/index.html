@@ -268,7 +268,7 @@ function lessons(){
    const i=first+j,unlocked=i<=n,complete=i<n;
    return "<div class='lesson'><span class='lesson-num "+(complete?"done":i===n?"next":"")+"'>"+(complete?"✓":i+1)+"</span><div class='lesson-info'><b>"+esc(q[0])+"</b><div>"+(complete?"הושלם · פתוח לחזרה":unlocked?"השיעור הבא שלך":"ייפתח לאחר הצלחה בשיעור הקודם")+"</div></div><button class='open' "+(unlocked?"onclick='lessonAt("+i+")'":"disabled")+">"+(unlocked?"פתיחה":"נעול")+"</button></div>";
   }).join("")+"</div>";
- }).join("")+"</section>"+levelMap();
+ }).join("")+[4,5,6].map(m=>"<div class='module'><div class='module-head'><div><div class='module-title'>"+LEVELS[m].code+" · "+LEVELS[m].name+"</div><div class='module-sub'>"+LEVELS[m].goal+"</div></div><span class='pill'>תוכנית יעד</span></div><p class='small'>יחידות לימוד מתוכננות:</p>"+SYLLABUS[lang][m].map((topic,i)=>"<div class='lesson'><span class='lesson-num'>"+(i+1)+"</span><div class='lesson-info'><b>"+esc(topic)+"</b><div>היחידה תכלול הבנה, מיקוד, שליפה, משימת תקשורת והערכה</div></div><button class='open' disabled>בפיתוח</button></div>").join("")+"</div>").join("")+"</section>"+levelMap();
 }
 function lessonAt(n){
  if(n>(done[lang]||0)){home();return;}
