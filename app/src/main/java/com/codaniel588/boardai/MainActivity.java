@@ -21,13 +21,12 @@ public class MainActivity extends Activity {
     private boolean ttsReady=false;
     private String screen="home";
     private int quizIndex=0, quizScore=0, learned=0;
-    private final SharedPreferences prefs;
     private EditText chatInput;
     private LinearLayout chatMessages;
     private String scenario="היכרות";
     private int scenarioStep=0;
 
-    public MainActivity(){ prefsHolder=null; }
+    public MainActivity(){}
     private static SharedPreferences prefsHolder;
 
     @Override public void onCreate(Bundle b){
