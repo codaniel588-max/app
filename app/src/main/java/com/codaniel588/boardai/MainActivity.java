@@ -188,11 +188,11 @@ public class MainActivity extends Activity {
     }
     private void updateNav(){
         nav.removeAllViews();
-        String[][] items={{"בית","⌂","home"},{"שיעורים","▤","lessons"},{"חזרה","↻","review"},{"התקדמות","◷","progress"}};
+        String[][] items={{"בית","⌂","home"},{"שיעורים","▤","lessons"},{"חזרה","↻","review"},{"שיטה","◎","method"},{"התקדמות","◷","progress"}};
         for(String[] it:items){LinearLayout tab=new LinearLayout(this);tab.setOrientation(1);tab.setGravity(Gravity.CENTER);
             TextView ic=txt(it[1],20,true,screen.equals(it[2])?GREEN:MUTED);ic.setGravity(Gravity.CENTER);
             TextView tx=txt(it[0],11,true,screen.equals(it[2])?GREEN:MUTED);tx.setGravity(Gravity.CENTER);tab.addView(ic);tab.addView(tx);
-            tab.setOnClickListener(v->{screen=it[2];updateNav();if(screen.equals("home"))showHome();else if(screen.equals("lessons"))showLessons();else if(screen.equals("review"))showReview();else showProgress();});
+            tab.setOnClickListener(v->{screen=it[2];updateNav();if(screen.equals("home"))showHome();else if(screen.equals("lessons"))showLessons();else if(screen.equals("review"))showReview();else if(screen.equals("method"))showMethodology();else showProgress();});
             nav.addView(tab,new LinearLayout.LayoutParams(0,-1,1));}
     }
     private boolean isArabic(){return !course.equals("en");}
@@ -348,6 +348,29 @@ public class MainActivity extends Activity {
             content.addView(c,margin(-1,-2,16,0,16,12));
         }
     }
+    private void showMethodology(){
+        screen="method";updateNav();base("שיטת הלימוד","תוכנית שנבנית לפי מחקר בלמידת שפה, עם התאמות אמיתיות למבנה של כל שפה.");
+        LinearLayout c=card();c.addView(txt("ארבעה חלקים בכל מסלול",19,true,GREEN));
+        c.addView(txt("בכל מחזור למידה משלבים ארבעה סוגי עבודה: הבנת שפה, שימוש פעיל, לימוד ממוקד ושטף. היעד הוא איזון לאורך התוכנית, לא רק שינון מילים.",14,false,MUTED),margin(-1,-2,0,8,0,0));
+        String[][] strands={{"1 · להבין","להקשיב ולקרוא חומר קצר שמובן כמעט כולו, עם הקשר ותמונה כשצריך."},{"2 · להשתמש","לשלוף מהזיכרון, לענות, לבנות משפט ולנהל חילופי דברים קצרים."},{"3 · להבין את המבנה","ללמוד מעט צליל, אוצר מילים ודקדוק בכל פעם, מתוך דוגמאות."},{"4 · להגיע לשטף","לחזור על חומר מוכר בקצב טבעי, עד שהתגובה נעשית מהירה ובטוחה."}};
+        for(String[] x:strands){c.addView(txt(x[0],15,true,INK),margin(-1,-2,0,9,0,2));c.addView(txt(x[1],13,false,MUTED),margin(-1,-2,0,0,0,10));}
+        content.addView(c,margin(-1,-2,16,0,16,12));
+        LinearLayout lesson=card();lesson.addView(txt("מחזור שיעור מומלץ · 10 דקות",18,true,GREEN));
+        String[] steps={"דקה 1–2: שומעים ביטוי בתוך מצב יומיומי ומזהים את המשמעות.","דקה 3–4: מפרקים צליל או תבנית אחת, בלי עומס של כללי דקדוק.","דקה 5–6: שולפים את המשמעות בלי להסתכל ובודקים תשובה.","דקה 7–8: אומרים או בונים משפט חדש בעזרת הביטוי.","דקה 9–10: משימה קצרה שמדמה שיחה אמיתית."};
+        for(String x:steps)lesson.addView(txt(x,13,false,INK),margin(-1,-2,0,7,0,0));
+        content.addView(lesson,margin(-1,-2,16,0,16,12));
+        LinearLayout lang=card();lang.addView(txt("ההתאמה למסלול הנוכחי: "+language(),18,true,GREEN));
+        String detail=course.equals("en")
+          ?"אנגלית: מתחילים בהבחנה בין צליל לאות, צירופי אותיות וצלילים שכיחים. ממשיכים למילים וביטויים שימושיים, הטעמה וקצב משפט, ואז לתבניות דקדוק מתוך שיחה. קריאה וכתיבה מתקדמות לצד ההאזנה והדיבור."
+          :(course.equals("ma")
+          ?"דריג'ה: מתחילים בדיבור ובהבנת שיחה, עם הקלטות של דוברים מרקעים ואזורים שונים. לומדים צירופים שלמים, שאלות ותשובות ומצבי יום־יום. הכתב הערבי אינו תנאי להתחלת דיבור; התעתיק העברי הוא גשר זמני. מסמנים הבדלים מערבית ספרותית ומציגים שונות אזורית כשיש לה משמעות."
+          :"ערבית ספרותית: מתחילים בצלילים ובאותיות, כולל צורות האות בתחילת מילה, באמצעה ובסופה. מוסיפים ניקוד קצר, קריאה מדורגת, שורשים ותבניות בהדרגה. במקביל מתרגלים האזנה ומשפטים שימושיים, ומבהירים מתי ניסוח ספרותי שונה מהדיבור המקומי.");
+        lang.addView(txt(detail,14,false,MUTED));content.addView(lang,margin(-1,-2,16,0,16,12));
+        LinearLayout review=card();review.addView(txt("איך יודעים שהחומר באמת נלמד?",17,true,GREEN));
+        review.addView(txt("לא מסתפקים בזיהוי תשובה מוכרת. בודקים שליפה בלי רמז, הבנת שמע, שימוש במשפט חדש וחזרה לאחר זמן. טעות מחזירה את הפריט לתרגול קרוב; הצלחה חוזרת במרווחים גדלים. ההתקדמות נמדדת לפי מה שאפשר להבין ולעשות בפועל, ולא רק במספר השיעורים.",14,false,MUTED));
+        content.addView(review,margin(-1,-2,16,0,16,20));
+    }
+
     private void showProgress(){
         screen="progress";updateNav();base("ההתקדמות שלי","כל הנתונים נשמרים בנפרד לכל שפה.");
         LinearLayout p=card();p.addView(txt(language(),20,true,GREEN));p.addView(txt("רמה: "+prefs.getString(courseKey()+"_level","מתחילים מאפס"),15,true,INK),margin(-1,-2,0,8,0,0));
