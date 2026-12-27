@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
 
     private void showHome(){
         screen="home"; updateNav(); base("מתחילים לדבר אנגלית","כמה דקות ביום, והביטחון באנגלית גדל.");
-        LinearLayout levelCard=card(); levelCard.addView(txt("הרמה שלך: "+prefsHolder.getString("level_name","מתחילים"),16,true,TEAL)); levelCard.addView(txt("מסלול הלימוד מותאם לתוצאה שלך במבחן המיון.",13,false,MUTED),margin(-1,-2,0,5,0,0)); content.addView(levelCard,margin(-1,-2,16,0,16,12));
+        LinearLayout levelCard=card(); levelCard.addView(txt("הרמה שלך: "+prefsHolder.getString("level_name","מתחילים"),16,true,TEAL)); levelCard.addView(txt("המסלול שלך: "+prefsHolder.getString("learning_route","אוצר מילים בסיסי"),13,false,MUTED),margin(-1,-2,0,5,0,0)); content.addView(levelCard,margin(-1,-2,16,0,16,12));
         LinearLayout hero=card(); hero.setBackground(bgDrawable(0xFF242B58,22));
         hero.addView(txt("המסע שלך לאנגלית מתחיל כאן ✨",20,true,WHITE));
         hero.addView(txt("לומדים מילים, מתרגלים שיחות ומתקדמים בקצב שלך.",14,false,0xFFE0E5FF),margin(-1,-2,0,8,0,14));
