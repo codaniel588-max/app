@@ -79,11 +79,11 @@ public class MainActivity extends Activity {
     private final String[][] placementQuestions={
         {"Choose the correct translation: Hello","שלום","להתראות","בבקשה","1"},
         {"Complete: I ___ a student.","am","is","are","1"},
-        {"What is the meaning of "usually"?","לעיתים רחוקות","בדרך כלל","אף פעם","2"},
+        {"What is the meaning of \"usually\"?","לעיתים רחוקות","בדרך כלל","אף פעם","2"},
         {"Choose the correct sentence.","She go to work.","She going to work.","She goes to work.","3"},
         {"Complete: I have lived here ___ 2020.","for","since","during","2"},
-        {"What does "although" express?","ניגוד","סיבה","תוצאה","1"},
-        {"Choose the best response: "Would you mind opening the window?"","Not at all.","Yes, I would mind it.","I don't know window.","1"},
+        {"What does \"although\" express?","ניגוד","סיבה","תוצאה","1"},
+        {"Choose the best response: \"Would you mind opening the window?\"","Not at all.","Yes, I would mind it.","I don't know window.","1"},
         {"Complete: If I had known, I ___ you.","will call","would have called","called","2"}
     };
 
