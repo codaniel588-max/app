@@ -120,11 +120,14 @@ public class MainActivity extends Activity {
         return isArabic()?arabicPlacementPron:englishPlacementPron;
     }
     private String lessonQuestion(){
-        String[][] q=isArabic()?new String[][]{
-            {"איזו אות פותחת את האלף־בית הערבי?","מה פירוש הביטוי שנלמד?","איזו מילה פירושה תודה?","מה פירוש המילה שנשמעה?","איך שואלים איך קוראים לך?","מה פירוש בקשת ההזמנה?","מה פירוש הביטוי כל יום?","מה פירוש הפועל שנשמע?","מה שואלת המילה הראשונה?","מה פירוש הפועל?","איזו מילה פירושה היא?","איזו מילה פותחת שאלת כן או לא?","מה פירוש המילה אני רוצה?","מה פירוש המילה ימין?","איזו מילה מסמנת עתיד?","איפה דוד גר לפי הקטע?"
-        }:course.equals("ma")?new String[]{
+        String[] q;
+        if(course.equals("ma"))q=new String[]{
             "מה פירוש הברכה שנלמדה?","איך שואלים גבר מה שלומו?","מה פירוש המילה שנלמדה?","איך אומרים קוראים לי?","מה פירוש השאלה?","מתי משתמשים במילה שנלמדה?","מה פירוש הביטוי?","איך שואלים כמה זה עולה?","מה פירוש המילה?","מה פירוש מילת השאלה?","מה פירוש הביטוי?","מה פירוש המילה דַאבַּא?","למי פונים במילה ח׳וּיַא?","מה פירוש הפועל?","מה מסמן הביטוי עַ'אדִי?","מה שואלת השאלה פִין עַ'אדִי?"
-        }:new String[]{
+        };
+        else if(isArabic())q=new String[]{
+            "איזו אות פותחת את האלף־בית הערבי?","מה פירוש הביטוי שנלמד?","איזו מילה פירושה תודה?","מה פירוש המילה שנשמעה?","איך שואלים איך קוראים לך?","מה פירוש בקשת ההזמנה?","מה פירוש הביטוי כל יום?","מה פירוש הפועל שנשמע?","מה שואלת המילה הראשונה?","מה פירוש הפועל?","איזו מילה פירושה היא?","איזו מילה פותחת שאלת כן או לא?","מה פירוש המילה אני רוצה?","מה פירוש המילה ימין?","איזו מילה מסמנת עתיד?","איפה דוד גר לפי הקטע?"
+        };
+        else q=new String[]{
             "איזו אות פותחת את האלפבית האנגלי?","מה פירוש הביטוי שנלמד?","איזו מילה פירושה תודה?","איך אומרים אני במשפט שנלמד?","איך שואלים איך קוראים לך?","איך מבקשים קפה בנימוס?","מה פירוש הביטוי כל יום?","מה פירוש הביטוי שנשמע?","מה שואלת השאלה?","מה פירוש המילה יוּז'וּאַלִי?","מה פירוש המשפט?","באיזו מילה מתחילה השאלה?","איזו בקשה מנומסת?","מה פירוש ההוראה?","איזה משפט מתאר תוכנית לעתיד?","איפה דוד גר לפי הקטע?"
         };
         return q[Math.min(lessonIndex,q.length-1)];
@@ -282,14 +285,12 @@ public class MainActivity extends Activity {
     }
     private void showLesson(){
         screen="lesson";updateNav();String[] l=lessons()[lessonIndex];base("שיעור "+(lessonIndex+1)+" · "+l[0],"לומדים, מקשיבים ומתרגלים עם "+teacher+".");
-        LinearLayout p=card();p.addView(txt("המילה או הביטוי",12,true,GREEN));
+        LinearLayout p=card();p.addView(txt("כך אומרים בעברית מנוקדת",12,true,GREEN));
         TextView target=txt(l[2],27,true,INK);target.setGravity(Gravity.CENTER);target.setTextDirection(View.TEXT_DIRECTION_RTL);target.setPadding(0,dp(12),0,dp(8));p.addView(target);
-        TextView pron=txt("הגייה: "+l[2],16,true,RUST);pron.setGravity(Gravity.CENTER);p.addView(pron);
         TextView meaning=txt("פירוש: "+l[3],17,true,INK);meaning.setGravity(Gravity.CENTER);meaning.setPadding(0,dp(8),0,dp(10));p.addView(meaning);
         p.addView(action("▶  האזנה להגייה",GREEN,()->speak(l[1])),margin(-1,dp(48),0,4,0,12));
         p.addView(txt("ההסבר של "+teacher,16,true,GREEN));p.addView(txt(lessonExplanation(),15,false,INK),margin(-1,-2,0,6,0,12));
         p.addView(txt("דוגמה בשימוש",13,true,RUST));TextView ex=txt(l[6],22,true,INK);ex.setGravity(Gravity.CENTER);ex.setTextDirection(View.TEXT_DIRECTION_RTL);p.addView(ex,margin(-1,-2,0,8,0,0));
-        TextView exPron=txt("הגייה בעברית מנוקדת",12,false,MUTED);exPron.setGravity(Gravity.CENTER);p.addView(exPron);
         TextView exMeaning=txt("המשמעות: "+l[7],15,true,INK);exMeaning.setGravity(Gravity.CENTER);p.addView(exMeaning);
         p.addView(action("▶  השמעת הדוגמה",RUST,()->speak(l[5])),margin(-1,dp(46),0,8,0,0));
         content.addView(p,margin(-1,-2,16,0,16,12));
